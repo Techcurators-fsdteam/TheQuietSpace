@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabse';
 import { CalendarIcon, ImageIcon, MapPin, Clock, Users, Star, CheckCircle, XCircle, Heart, FileText } from 'lucide-react';
 
@@ -358,7 +359,9 @@ const WorkshopDetails = () => {
             <div className="space-y-3 sm:space-y-4 flex flex-col h-full">
               <div className="mb-2">
                 <div className="text-sm text-gray-600">
-                  Workshop &gt; {workshop.name || 'The Quiet Space'}
+                  <Link href="/workshop" className="text-gray-600 hover:underline">Workshop</Link>
+                  <span className="mx-2 text-gray-400">&gt;</span>
+                  <span>{workshop.name || 'The Quiet Space'}</span>
                 </div>
               </div>
               <div className="relative w-full flex-1 rounded-xl overflow-hidden bg-gray-200">
@@ -440,7 +443,9 @@ const WorkshopDetails = () => {
             <div className="flex flex-col h-full lg:h-[700px]">
               <div className="mb-2">
                 <div className="text-sm text-gray-600 invisible">
-                  Workshop &gt; {workshop.name || 'The Quiet Space'}
+                  <Link href="/workshop" className="text-gray-600 hover:underline">Workshop</Link>
+                  <span className="mx-2 text-gray-400">&gt;</span>
+                  <span>{workshop.name || 'The Quiet Space'}</span>
                 </div>
               </div>
               <div className="bg-white overflow-y-auto flex-1">
@@ -601,11 +606,11 @@ const WorkshopDetails = () => {
                 <h3 className="text-3xl text-center font-semibold text-gray-900 mb-8">
                   Why Choose This Workshop?
                 </h3>
-                <ul className="list-disc list-inside space-y-3 text-gray-700 text-sm sm:text-base">
+                <div className="space-y-3 text-gray-700 text-sm sm:text-base">
                   {workshop.why_choose.split('\n').map((item, index) => (
-                    <li key={index}>{item}</li>
+                    <p key={index} className="m-0">{item}</p>
                   ))}
-                </ul>
+                </div>
               </div>
             </section>
           )}
