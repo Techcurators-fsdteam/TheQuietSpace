@@ -83,12 +83,30 @@ export default function RetreatDetails() {
           }));
         }
 
+        const includedItems = retreatData.included
+          ? typeof retreatData.included === 'string'
+            ? retreatData.included.split('\n').filter((i) => i.trim())
+            : Array.isArray(retreatData.included)
+            ? retreatData.included.filter((i) => i.trim())
+            : []
+          : [];
+
+        const notIncludedItems = retreatData.not_included
+          ? typeof retreatData.not_included === 'string'
+            ? retreatData.not_included.split('\n').filter((i) => i.trim())
+            : Array.isArray(retreatData.not_included)
+            ? retreatData.not_included.filter((i) => i.trim())
+            : []
+          : [];
+
         setRetreat({
           ...retreatData,
           image_url: retreatData.image_url?.startsWith('http') ? retreatData.image_url : null,
           gallery_images: gallery,
           teachers,
           faqs,
+          includedItems,
+          notIncludedItems,
         });
 
         await fetchReviews();
@@ -639,43 +657,28 @@ export default function RetreatDetails() {
             <div className="bg-[#faf8f5] p-8 shadow-none flex flex-col items-center">
               <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">What&apos;s Included</h2>
               <ul className="w-full space-y-6">
-                <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-                  <span className="text-lg text-gray-800">Comfortable stay in serene surroundings</span>
-                </li>
-                <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-        
-                  <span className="text-lg text-gray-800">Nourishing vegetarian/vegan meals</span>
-                </li>
-                <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
- 
-                  <span className="text-lg text-gray-800">Daily yoga, meditation & mindfulness</span>
-                </li>
-                <li className="flex items-center gap-4">
-
-                  <span className="text-lg text-gray-800">Guided workshops & reflective practices</span>
-                </li>
+                {retreat.includedItems.map((item, idx) => (
+                  <li
+                    key={idx}
+                    className={`flex items-center gap-4 ${idx < retreat.includedItems.length - 1 ? 'border-b border-gray-200 pb-4' : ''}`}
+                  >
+                    <span className="text-lg text-gray-800">{item}</span>
+                  </li>
+                ))}
               </ul>
             </div>
             {/* What's Not Included */}
             <div className="bg-[#faf8f5] p-8 shadow-none flex flex-col items-center">
               <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">What&apos;s Not Included</h2>
               <ul className="w-full space-y-6">
-                <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-
-                  <span className="text-lg text-gray-800">Airfare / travel to retreat location</span>
-                </li>
-                <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-        
-                  <span className="text-lg text-gray-800">Optional excursions</span>
-                </li>
-                <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-         
-                  <span className="text-lg text-gray-800">Personal spa treatments or therapies</span>
-                </li>
-                <li className="flex items-center gap-4">
-          
-                  <span className="text-lg text-gray-800">Personal expenses & shopping</span>
-                </li>
+                {retreat.notIncludedItems.map((item, idx) => (
+                  <li
+                    key={idx}
+                    className={`flex items-center gap-4 ${idx < retreat.notIncludedItems.length - 1 ? 'border-b border-gray-200 pb-4' : ''}`}
+                  >
+                    <span className="text-lg text-gray-800">{item}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

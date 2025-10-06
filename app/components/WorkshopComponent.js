@@ -36,6 +36,7 @@ const WorkshopComponent = () => {
     why_choose: "",
     cancellation_policy: ""
   });
+  const [faqCategories, setFaqCategories] = useState([{ category: "", faqs: [{ question: "", answer: "" }] }]);
   const [imageFile, setImageFile] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [availableTeachers, setAvailableTeachers] = useState([]);
@@ -68,6 +69,42 @@ const WorkshopComponent = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleFaqCategoryChange = (e, catIndex) => {
+    const newCategories = [...faqCategories];
+    newCategories[catIndex].category = e.target.value;
+    setFaqCategories(newCategories);
+  };
+
+  const handleFaqChange = (e, catIndex, faqIndex, field) => {
+    const newCategories = [...faqCategories];
+    newCategories[catIndex].faqs[faqIndex][field] = e.target.value;
+    setFaqCategories(newCategories);
+  };
+
+  const addFaqCategory = () => {
+    setFaqCategories([...faqCategories, { category: "", faqs: [{ question: "", answer: "" }] }]);
+  };
+
+  const removeFaqCategory = (catIndex) => {
+    if (faqCategories.length > 1) {
+      setFaqCategories(faqCategories.filter((_, i) => i !== catIndex));
+    }
+  };
+
+  const addFaqToCategory = (catIndex) => {
+    const newCategories = [...faqCategories];
+    newCategories[catIndex].faqs.push({ question: "", answer: "" });
+    setFaqCategories(newCategories);
+  };
+
+  const removeFaqFromCategory = (catIndex, faqIndex) => {
+    const newCategories = [...faqCategories];
+    if (newCategories[catIndex].faqs.length > 1) {
+      newCategories[catIndex].faqs = newCategories[catIndex].faqs.filter((_, i) => i !== faqIndex);
+      setFaqCategories(newCategories);
+    }
+  };
+
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     setImageFile(file);
@@ -96,6 +133,13 @@ const WorkshopComponent = () => {
     if (!formData.location.trim()) return 'Location is required.';
     if (new Date(formData.event_date) < new Date()) return 'Event date cannot be in the past.';
     if (selectedTeachers.length === 0) return 'At least one teacher must be selected.';
+    for (const cat of faqCategories) {
+      if (!cat.category.trim()) return 'FAQ category name is required.';
+      for (const faq of cat.faqs) {
+        if (!faq.question.trim()) return 'FAQ question is required.';
+        if (!faq.answer.trim()) return 'FAQ answer is required.';
+      }
+    }
     return '';
   };
 
@@ -134,6 +178,14 @@ const WorkshopComponent = () => {
       .map((item) => item.trim())
       .filter((item) => item);
 
+    const faqsStructured = faqCategories
+      .filter((cat) => cat.category.trim())
+      .map((cat) => ({
+        category: cat.category,
+        faqs: cat.faqs.filter((faq) => faq.question.trim() && faq.answer.trim())
+      }))
+      .filter((cat) => cat.faqs.length > 0);
+
     try {
       if (editingWorkshop) {
         const { error } = await supabase
@@ -143,6 +195,7 @@ const WorkshopComponent = () => {
             image_url: imageUrl,
             teachers: teachersData,
             highlights: highlightsArray,
+            faqs: faqsStructured,
             updated_at: new Date().toISOString()
           })
           .eq("id", editingWorkshop.id);
@@ -154,7 +207,8 @@ const WorkshopComponent = () => {
             ...formData,
             image_url: imageUrl,
             teachers: teachersData,
-            highlights: highlightsArray
+            highlights: highlightsArray,
+            faqs: faqsStructured
           });
         if (error) throw error;
       }
@@ -166,6 +220,7 @@ const WorkshopComponent = () => {
         duration: "", type: "", highlights: "", included: "", not_included: "",
         why_choose: "", cancellation_policy: ""
       });
+      setFaqCategories([{ category: "", faqs: [{ question: "", answer: "" }] }]);
       setImageFile(null);
       setSelectedTeachers([]);
       setError(null);
@@ -192,6 +247,14 @@ const WorkshopComponent = () => {
       why_choose: workshop.why_choose || "",
       cancellation_policy: workshop.cancellation_policy || ""
     });
+    setFaqCategories(
+      workshop.faqs && workshop.faqs.length > 0
+        ? workshop.faqs.map((cat) => ({
+            category: cat.category,
+            faqs: cat.faqs || [{ question: "", answer: "" }]
+          }))
+        : [{ category: "", faqs: [{ question: "", answer: "" }] }]
+    );
     setSelectedTeachers(workshop.teachers ? workshop.teachers.map((t) => t.id) : []);
     setImageFile(null);
     setError(null);
@@ -253,6 +316,7 @@ const WorkshopComponent = () => {
                       duration: "", type: "", highlights: "", included: "", not_included: "",
                       why_choose: "", cancellation_policy: ""
                     });
+                    setFaqCategories([{ category: "", faqs: [{ question: "", answer: "" }] }]);
                     setSelectedTeachers([]);
                     setImageFile(null);
                     setError(null);
@@ -411,16 +475,103 @@ const WorkshopComponent = () => {
                       />
                     </div>
                     <div>
-                      <label htmlFor="highlights" className="block text-sm font-medium text-gray-700 mb-1">Highlights (comma-separated)</label>
+                      <label htmlFor="highlights" className="block text-sm font-medium text-gray-700 mb-1">Highlights (/)</label>
                       <textarea
                         id="highlights"
                         name="highlights"
                         value={formData.highlights}
                         onChange={handleInputChange}
                         rows={3}
-                        placeholder="e.g., Meditation, Ritual"
+                        placeholder="e.g., Meditation/Ritual"
                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white bg-opacity-80 shadow-sm transition-all duration-200"
                       />
+                    </div>
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="block text-sm font-medium text-gray-700">FAQs</label>
+                        <button
+                          type="button"
+                          onClick={addFaqCategory}
+                          className="px-3 py-1 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm flex items-center"
+                        >
+                          <Plus className="w-4 h-4 mr-1" />
+                          Add Category
+                        </button>
+                      </div>
+                      {faqCategories.map((cat, catIndex) => (
+                        <div key={catIndex} className="border border-gray-200 rounded-lg p-4 mb-3 bg-gray-50 bg-opacity-80 relative">
+                          <div className="space-y-4">
+                            <div>
+                              <label htmlFor={`faq-category-${catIndex}`} className="block text-sm font-medium text-gray-700 mb-1">Category Name</label>
+                              <input
+                                id={`faq-category-${catIndex}`}
+                                type="text"
+                                value={cat.category}
+                                onChange={(e) => handleFaqCategoryChange(e, catIndex)}
+                                placeholder="e.g., General, Logistics"
+                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white bg-opacity-80 shadow-sm transition-all duration-200"
+                              />
+                            </div>
+                            <div className="flex justify-between items-center">
+                              <label className="block text-sm font-medium text-gray-700">Questions & Answers</label>
+                              <button
+                                type="button"
+                                onClick={() => addFaqToCategory(catIndex)}
+                                className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm flex items-center"
+                              >
+                                <Plus className="w-4 h-4 mr-1" />
+                                Add FAQ
+                              </button>
+                            </div>
+                            {cat.faqs.map((faq, faqIndex) => (
+                              <div key={faqIndex} className="border border-gray-300 rounded-lg p-3 relative bg-white bg-opacity-80">
+                                <div className="grid grid-cols-1 gap-4">
+                                  <div>
+                                    <label htmlFor={`faq-question-${catIndex}-${faqIndex}`} className="block text-sm font-medium text-gray-700 mb-1">Question</label>
+                                    <input
+                                      id={`faq-question-${catIndex}-${faqIndex}`}
+                                      type="text"
+                                      value={faq.question}
+                                      onChange={(e) => handleFaqChange(e, catIndex, faqIndex, 'question')}
+                                      placeholder="e.g., What should I bring?"
+                                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm transition-all duration-200"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label htmlFor={`faq-answer-${catIndex}-${faqIndex}`} className="block text-sm font-medium text-gray-700 mb-1">Answer</label>
+                                    <textarea
+                                      id={`faq-answer-${catIndex}-${faqIndex}`}
+                                      value={faq.answer}
+                                      onChange={(e) => handleFaqChange(e, catIndex, faqIndex, 'answer')}
+                                      rows={3}
+                                      placeholder="e.g., Comfortable clothing and a notebook."
+                                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm transition-all duration-200"
+                                    />
+                                  </div>
+                                </div>
+                                {cat.faqs.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => removeFaqFromCategory(catIndex, faqIndex)}
+                                    className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                                  >
+                                    <X className="w-5 h-5" />
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                          {faqCategories.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeFaqCategory(catIndex)}
+                              className="absolute top-2 right-2 text-red-500 hover:text-red-700"
+                            >
+                              <X className="w-5 h-5" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
