@@ -199,6 +199,11 @@ export default function AddRetreatPage({ initialData = null, isEdit = false, onC
   const removeFaqFromCategory = (ci, fi) => { const f = [...faqs]; f[ci].faqs = f[ci].faqs.filter((_, idx) => idx !== fi); setFaqs(f); };
   const updateFaqInCategory = (ci, fi, field, value) => { const f = [...faqs]; f[ci].faqs[fi][field] = value; setFaqs(f); };
 
+  const handleTeacherSelection = (e) => {
+    const options = Array.from(e.target.selectedOptions, option => Number(option.value));
+    setSelectedTeachers(options);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-white to-teal-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl p-8">
@@ -309,13 +314,13 @@ export default function AddRetreatPage({ initialData = null, isEdit = false, onC
           <section>
             <h2 className="text-2xl font-bold mb-4">Teachers</h2>
             <div>
-              <label htmlFor="teachers" className="block text-sm font-medium text-gray-700">Select Teachers</label>
+              <label htmlFor="teachers" className="block text-sm font-medium text-gray-700">Select Teachers (Hold Ctrl/Cmd to select multiple)</label>
               <select
                 id="teachers"
                 multiple
                 value={selectedTeachers}
-                onChange={e => setSelectedTeachers(Array.from(e.target.selectedOptions, option => Number(option.value)))}
-                className="mt-1 w-full px-4 py-2 border rounded-lg h-32"
+                onChange={handleTeacherSelection}
+                className="mt-1 w-full px-4 py-2 border rounded-lg h-32 bg-white focus:ring-indigo-500 focus:border-indigo-500"
               >
                 {availableTeachers.map(teacher => (
                   <option key={teacher.id} value={teacher.id}>
@@ -323,6 +328,7 @@ export default function AddRetreatPage({ initialData = null, isEdit = false, onC
                   </option>
                 ))}
               </select>
+              <p className="mt-1 text-sm text-gray-500">Hold Ctrl (Windows) or Cmd (Mac) to select multiple teachers, or select all to include everyone.</p>
               {selectedTeachers.length > 0 && (
                 <div className="mt-4">
                   <h3 className="text-lg font-semibold mb-2">Selected Teachers</h3>
