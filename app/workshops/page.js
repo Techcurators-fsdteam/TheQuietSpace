@@ -1,33 +1,30 @@
-"use client";
-
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image'; // Import Next.js Image component
+'use client';
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabse';
-import {
-  Calendar as CalendarIcon,
-  Image as ImageIcon
-} from "lucide-react";
+import { CalendarIcon, ImageIcon } from 'lucide-react';
 
 const highlights = [
   {
-    title: "Experiential Learning",
-    description: "Hands-on practices, activities",
-    image: "/Frame 4292.png", // replace with your image
+    title: 'Experiential Learning',
+    description: 'Hands-on practices, activities',
+    image: '/Frame 4292.png',
   },
   {
-    title: "Expert Facilitators",
-    description: "Certified teachers & guides",
-    image: "/Frame 429.png", // replace with your image
+    title: 'Expert Facilitators',
+    description: 'Certified teachers & guides',
+    image: '/Frame 429.png',
   },
   {
-    title: "Community",
-    description: "Connect with like-minded seekers",
-    image: "/Frame 4293.png", // replace with your image
+    title: 'Community',
+    description: 'Connect with like-minded seekers',
+    image: '/Frame 4293.png',
   },
   {
-    title: "Integration",
-    description: "Tools to continue your journey",
-    image: "/Frame 4294.png", // replace with your image
+    title: 'Integration',
+    description: 'Tools to continue your journey',
+    image: '/Frame 4294.png',
   },
 ];
 
@@ -38,11 +35,6 @@ const AboutSections = () => {
   const [popularWorkshops, setPopularWorkshops] = useState([]);
   const [loadingPopular, setLoadingPopular] = useState(true);
   const [errorPopular, setErrorPopular] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedWorkshop, setSelectedWorkshop] = useState(null);
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
-  const [formError, setFormError] = useState(null);
-  const [formLoading, setFormLoading] = useState(false);
   const [testimonials, setTestimonials] = useState([]);
   const [loadingTestimonials, setLoadingTestimonials] = useState(true);
 
@@ -68,9 +60,9 @@ const AboutSections = () => {
   const fetchWorkshops = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("workshops")
-      .select("*")
-      .order("event_date", { ascending: true }); // upcoming first
+      .from('workshops')
+      .select('*')
+      .order('event_date', { ascending: true });
     if (error) {
       setError(error.message);
     } else {
@@ -79,17 +71,15 @@ const AboutSections = () => {
     setLoading(false);
   };
 
-  // Fetch popular workshops (example: filter by a 'popular' boolean column, or by attendance)
   const fetchPopularWorkshops = async () => {
     setLoadingPopular(true);
     const { data, error } = await supabase
-      .from("workshops")
-      .select("*")
-      .order("event_date", { ascending: false });
+      .from('workshops')
+      .select('*')
+      .order('event_date', { ascending: false });
     if (error) {
       setErrorPopular(error.message);
     } else {
-      // Pick 3 random workshops if available
       let randomWorkshops = [];
       if (data && data.length > 0) {
         randomWorkshops = [...data].sort(() => 0.5 - Math.random()).slice(0, 3);
@@ -97,46 +87,6 @@ const AboutSections = () => {
       setPopularWorkshops(randomWorkshops);
     }
     setLoadingPopular(false);
-  };
-
-  const openModal = (workshop) => {
-    setSelectedWorkshop(workshop);
-    setIsModalOpen(true);
-    setFormData({ name: '', email: '', phone: '' });
-    setFormError(null);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setSelectedWorkshop(null);
-  };
-
-  const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.name || !formData.email) {
-      setFormError('Name and Email are required.');
-      return;
-    }
-    setFormLoading(true);
-    const { error } = await supabase
-      .from('workshop_registrations')
-      .insert({
-        workshop_id: selectedWorkshop.id,
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-      });
-    if (error) {
-      setFormError(error.message);
-    } else {
-      alert('Registration successful!');
-      closeModal();
-    }
-    setFormLoading(false);
   };
 
   if (loading) return <div className="text-center py-10 text-gray-600">Loading...</div>;
@@ -156,10 +106,6 @@ const AboutSections = () => {
             }}
           />
         </div>
-        {/* Optional future hero content container */}
-        {/* <div className="relative z-10 flex h-full items-center justify-center px-4 text-white">
-          <h1 className="text-3xl sm:text-4xl font-semibold">Workshops</h1>
-        </div> */}
       </section>
 
       {/* Key Highlights Section */}
@@ -189,68 +135,68 @@ const AboutSections = () => {
         <div className="p-2 sm:p-6">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-3xl font-semibold text-center flex-1">Upcoming Workshops</h2>
-            <button className="border border-gray-400 text-gray-900 py-2 px-4 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200 ml-4">
+            <Link href="/workshops" className="border border-gray-400 text-gray-900 py-2 px-4 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200 ml-4">
               View All
-            </button>
+            </Link>
           </div>
-            <div
-              className="flex flex-row flex-nowrap gap-6 md:gap-10 overflow-x-auto snap-x snap-mandatory py-4 scrollbar-hide px-1 md:px-8"
-              style={{ WebkitOverflowScrolling: 'touch', scrollBehavior: 'smooth' }}
-            >
-              {workshops.map((workshop) => (
-                <div
-                  key={workshop.id}
-                  className="bg-white rounded-2xl shadow-lg border border-gray-100 flex flex-col md:flex-row items-stretch w-[85vw] sm:w-[80vw] md:w-[640px] flex-shrink-0 hover:scale-[1.02] transition-transform duration-300 snap-start"
-                >
-                  {/* Image Section */}
-                  <div className="w-full md:w-2/5 flex items-center justify-center p-2 md:p-3">
-                    {workshop.image_url ? (
-                      <Image
-                        src={workshop.image_url}
-                        alt={workshop.name}
-                        width={400}
-                        height={250}
-                        className="rounded-xl object-cover w-full h-44 md:h-full md:min-h-[240px] max-h-[300px]"
-                        unoptimized={true}
-                      />
-                    ) : (
-                      <div className="w-full h-44 md:min-h-[240px] bg-gray-100 flex items-center justify-center rounded-xl text-gray-400">
-                        <ImageIcon className="w-12 h-12" />
-                      </div>
-                    )}
-                  </div>
-                  {/* Details Section */}
-                  <div className="flex-1 flex flex-col justify-between px-4 py-2 md:py-5 md:px-6">
-                    <div>
-                      <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-1 md:mb-2 line-clamp-2">{workshop.name}</h3>
-                      <div className="text-gray-700 text-sm md:text-base mb-2">
-                        <span className="block"><span className="font-medium">Date:</span> {workshop.event_date ? new Date(workshop.event_date).toLocaleDateString() : "No date"}</span>
-                        <span className="block"><span className="font-medium">Time:</span> {workshop.event_date ? new Date(workshop.event_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "No time"}</span>
-                        <span className="block"><span className="font-medium">Location:</span> {workshop.location || "No location"}</span>
-                      </div>
-                      <p className="text-gray-600 text-sm md:text-base line-clamp-2 md:line-clamp-3">{workshop.description}</p>
+          <div
+            className="flex flex-row flex-nowrap gap-6 md:gap-10 overflow-x-auto snap-x snap-mandatory py-4 scrollbar-hide px-1 md:px-8"
+            style={{ WebkitOverflowScrolling: 'touch', scrollBehavior: 'smooth' }}
+          >
+            {workshops.map((workshop) => (
+              <div
+                key={workshop.id}
+                className="bg-white rounded-2xl shadow-lg border border-gray-100 flex flex-col md:flex-row items-stretch w-[85vw] sm:w-[80vw] md:w-[640px] flex-shrink-0 hover:scale-[1.02] transition-transform duration-300 snap-start"
+              >
+                {/* Image Section */}
+                <div className="w-full md:w-2/5 flex items-center justify-center p-2 md:p-3">
+                  {workshop.image_url ? (
+                    <Image
+                      src={workshop.image_url}
+                      alt={workshop.name}
+                      width={400}
+                      height={250}
+                      className="rounded-xl object-cover w-full h-44 md:h-full md:min-h-[240px] max-h-[300px]"
+                      unoptimized={true}
+                    />
+                  ) : (
+                    <div className="w-full h-44 md:min-h-[240px] bg-gray-100 flex items-center justify-center rounded-xl text-gray-400">
+                      <ImageIcon className="w-12 h-12" />
                     </div>
-                    <button 
-                      onClick={() => openModal(workshop)}
-                      className="w-full border border-gray-400 text-gray-900 py-2 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200"
-                    >
-                      View Details
-                    </button>
-                  </div>
+                  )}
                 </div>
-              ))}
-            </div>
+                {/* Details Section */}
+                <div className="flex-1 flex flex-col justify-between px-4 py-2 md:py-5 md:px-6">
+                  <div>
+                    <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-1 md:mb-2 line-clamp-2">{workshop.name}</h3>
+                    <div className="text-gray-700 text-sm md:text-base mb-2">
+                      <span className="block"><span className="font-medium">Date:</span> {workshop.event_date ? new Date(workshop.event_date).toLocaleDateString() : 'No date'}</span>
+                      <span className="block"><span className="font-medium">Time:</span> {workshop.event_date ? new Date(workshop.event_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'No time'}</span>
+                      <span className="block"><span className="font-medium">Location:</span> {workshop.location || 'No location'}</span>
+                    </div>
+                    <p className="text-gray-600 text-sm md:text-base line-clamp-2 md:line-clamp-3">{workshop.description}</p>
+                  </div>
+                  <Link
+                    href={`/workshops/${workshop.id}`}
+                    className="w-full border border-gray-400 text-gray-900 py-2 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200"
+                  >
+                    View Details
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Popular Workshops Section */}
       <section className="py-12 md:py-20 px-2 sm:px-8 bg-white">
         <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-semibold text-center flex-1">Popular Workshops</h2>
-            <button className="border border-gray-400 text-gray-900 py-2 px-4 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200 ml-4">
-              View All
-            </button>
-          </div>
+          <h2 className="text-3xl font-semibold text-center flex-1">Popular Workshops</h2>
+          <Link href="/workshops" className="border border-gray-400 text-gray-900 py-2 px-4 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200 ml-4">
+            View All
+          </Link>
+        </div>
         {loadingPopular ? (
           <div className="text-center py-10 text-gray-600">Loading...</div>
         ) : errorPopular ? (
@@ -305,91 +251,28 @@ const AboutSections = () => {
                       />
                     ) : (
                       <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400">
-                        <ImageIcon className="w-12 h-12 border " />
+                        <ImageIcon className="w-12 h-12" />
                       </div>
                     )}
                   </div>
                   <h3 className="text-lg font-bold text-gray-900 mb-2">{workshop.name}</h3>
                   <div className="text-gray-700 text-sm mb-1">
-                    <span className="block"><span className="font-medium">Date:</span> {workshop.event_date ? new Date(workshop.event_date).toLocaleDateString() : "No date"}</span>
-                    <span className="block"><span className="font-medium">Time:</span> {workshop.event_date ? new Date(workshop.event_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "No time"}</span>
-                    <span className="block"><span className="font-medium">Location:</span> {workshop.location || "No location"}</span>
+                    <span className="block"><span className="font-medium">Date:</span> {workshop.event_date ? new Date(workshop.event_date).toLocaleDateString() : 'No date'}</span>
+                    <span className="block"><span className="font-medium">Time:</span> {workshop.event_date ? new Date(workshop.event_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'No time'}</span>
+                    <span className="block"><span className="font-medium">Location:</span> {workshop.location || 'No location'}</span>
                   </div>
-                  <button 
-                    onClick={() => openModal(workshop)}
+                  <Link
+                    href={`/workshops/${workshop.id}`}
                     className="w-full border border-gray-400 text-gray-900 py-2 rounded-lg font-medium mt-4 hover:bg-gray-100 transition-all duration-200"
                   >
                     View Details
-                  </button>
+                  </Link>
                 </div>
               ))}
             </div>
           </div>
         )}
       </section>
-
-      {/* Registration Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
-            <h2 className="text-xl font-bold mb-4">Register for {selectedWorkshop?.name}</h2>
-            {formError && <p className="text-red-500 mb-4">{formError}</p>}
-            <form onSubmit={handleSubmit}>
-              <div className="mb-4">
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700">Phone (optional)</label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                />
-              </div>
-              <div className="flex justify-end gap-4">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={formLoading}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
-                >
-                  {formLoading ? 'Submitting...' : 'Submit'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Testimonials Section */}
       <section className="py-12 bg-gray-100">
@@ -426,7 +309,7 @@ const AboutSections = () => {
         </div>
       </section>
 
-      {/* Continuation: How It Works & CTA */}
+      {/* How It Works & CTA */}
       <section className="py-12">
         <div className="max-w-5xl mx-auto px-4">
           <h2 className="text-3xl font-semibold mb-6">How It Works</h2>
@@ -436,7 +319,6 @@ const AboutSections = () => {
             <li><strong>Show up, practice, transform</strong></li>
             <li><strong>Take your practice home</strong> with simple techniques and resources we share</li>
           </ul>
-
           <h3 className="mt-10 text-2xl font-semibold">Ready to Begin?</h3>
           <p className="text-lg text-gray-700 mt-4">Invest in your health, your peace, and your spirit.</p>
           <p className="text-lg text-gray-700 mt-2 mb-6">Click below to sign up and step onto the mat with us.</p>
