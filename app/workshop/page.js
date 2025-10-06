@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image'; // Import Next.js Image component
+import Link from 'next/link';
 import { supabase } from '@/lib/supabse';
 import {
   Calendar as CalendarIcon,
@@ -38,11 +39,6 @@ const AboutSections = () => {
   const [popularWorkshops, setPopularWorkshops] = useState([]);
   const [loadingPopular, setLoadingPopular] = useState(true);
   const [errorPopular, setErrorPopular] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedWorkshop, setSelectedWorkshop] = useState(null);
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
-  const [formError, setFormError] = useState(null);
-  const [formLoading, setFormLoading] = useState(false);
   const [testimonials, setTestimonials] = useState([]);
   const [loadingTestimonials, setLoadingTestimonials] = useState(true);
 
@@ -99,45 +95,7 @@ const AboutSections = () => {
     setLoadingPopular(false);
   };
 
-  const openModal = (workshop) => {
-    setSelectedWorkshop(workshop);
-    setIsModalOpen(true);
-    setFormData({ name: '', email: '', phone: '' });
-    setFormError(null);
-  };
 
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setSelectedWorkshop(null);
-  };
-
-  const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.name || !formData.email) {
-      setFormError('Name and Email are required.');
-      return;
-    }
-    setFormLoading(true);
-    const { error } = await supabase
-      .from('workshop_registrations')
-      .insert({
-        workshop_id: selectedWorkshop.id,
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-      });
-    if (error) {
-      setFormError(error.message);
-    } else {
-      alert('Registration successful!');
-      closeModal();
-    }
-    setFormLoading(false);
-  };
 
   if (loading) return <div className="text-center py-10 text-gray-600">Loading...</div>;
   if (error) return <div className="text-center py-10 text-red-500">{error}</div>;
@@ -230,12 +188,12 @@ const AboutSections = () => {
                       </div>
                       <p className="text-gray-600 text-sm md:text-base line-clamp-2 md:line-clamp-3">{workshop.description}</p>
                     </div>
-                    <button 
-                      onClick={() => openModal(workshop)}
-                      className="w-full border border-gray-400 text-gray-900 py-2 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200"
+                    <Link 
+                      href={`/workshop/${workshop.id}`}
+                      className="w-full border border-gray-400 text-gray-900 py-2 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200 text-center block"
                     >
                       View Details
-                    </button>
+                    </Link>
                   </div>
                 </div>
               ))}
@@ -315,12 +273,12 @@ const AboutSections = () => {
                     <span className="block"><span className="font-medium">Time:</span> {workshop.event_date ? new Date(workshop.event_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "No time"}</span>
                     <span className="block"><span className="font-medium">Location:</span> {workshop.location || "No location"}</span>
                   </div>
-                  <button 
-                    onClick={() => openModal(workshop)}
-                    className="w-full border border-gray-400 text-gray-900 py-2 rounded-lg font-medium mt-4 hover:bg-gray-100 transition-all duration-200"
+                  <Link 
+                    href={`/workshop/${workshop.id}`}
+                    className="w-full border border-gray-400 text-gray-900 py-2 rounded-lg font-medium mt-4 hover:bg-gray-100 transition-all duration-200 text-center block"
                   >
                     View Details
-                  </button>
+                  </Link>
                 </div>
               ))}
             </div>
@@ -328,68 +286,7 @@ const AboutSections = () => {
         )}
       </section>
 
-      {/* Registration Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
-            <h2 className="text-xl font-bold mb-4">Register for {selectedWorkshop?.name}</h2>
-            {formError && <p className="text-red-500 mb-4">{formError}</p>}
-            <form onSubmit={handleSubmit}>
-              <div className="mb-4">
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700">Phone (optional)</label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  className="mt-1 block w-full border border-gray-300 rounded-md p-2"
-                />
-              </div>
-              <div className="flex justify-end gap-4">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={formLoading}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
-                >
-                  {formLoading ? 'Submitting...' : 'Submit'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+
 
       {/* Testimonials Section */}
       <section className="py-12 bg-gray-100">

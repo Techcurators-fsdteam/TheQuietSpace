@@ -94,7 +94,7 @@ const Navbar = () => {
                 className="text-gray-900 font-sans text-xs xl:text-sm 2xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-0.5 xl:px-1 2xl:px-2 py-1 whitespace-nowrap"
                 onClick={closeMobileMenu}
               >
-                workshops
+                Workshop
               </Link>
               <Link
                 href="/membership"
