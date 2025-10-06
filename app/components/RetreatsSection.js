@@ -48,12 +48,18 @@ export default function RetreatsSection() {
                   className="flex-none w-80 bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 snap-center"
                 >
                   <div className="relative w-full h-64">
-                    <Image
-                      src={retreat.image_url}
-                      alt={retreat.title}
-                      fill
-                      className="object-cover"
-                    />
+                    {retreat.image_url ? (
+                      <Image
+                        src={retreat.image_url}
+                        alt={retreat.title}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                        <span className="text-gray-500 text-sm">No Image Available</span>
+                      </div>
+                    )}
                   </div>
                   <div className="p-6">
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">{retreat.title}</h3>

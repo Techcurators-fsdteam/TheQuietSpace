@@ -452,7 +452,7 @@ export default function RetreatDetails() {
                 Retreat &gt; {retreat.title || 'The Quiet Space'}
               </div>
             </div>
-            <div className="bg-white overflow-hidden flex-1">
+            <div className="bg-white overflow-y-auto flex-1">
               <div className="space-y-4 sm:space-y-6 p-4">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900 mb-1 sm:mb-2">Description</h2>
@@ -465,7 +465,7 @@ export default function RetreatDetails() {
                   </div>
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900 mb-2 sm:mb-3">What is Included</h2>
+                  <h2 className="text-lg font-semibold text-gray-900 mb-2 sm:mb-3">Highlights</h2>
                   <div className="grid grid-cols-3 sm:grid-cols-5 gap-4 justify-items-center">
                     {includedItems.map((item, idx) => (
                       <div key={idx} className="flex flex-col items-center text-center">
@@ -640,27 +640,18 @@ export default function RetreatDetails() {
               <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">What&apos;s Included</h2>
               <ul className="w-full space-y-6">
                 <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-                  <span className="inline-block w-8 h-8">
-                    <img src="/ion_bed-outline.png" alt="Bed Icon" className="w-8 h-8" />
-                  </span>
                   <span className="text-lg text-gray-800">Comfortable stay in serene surroundings</span>
                 </li>
                 <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-                  <span className="inline-block w-8 h-8">
-                    <img src="/healthicons_hot-meal-outline-24px.png" alt="Food Icon" className="w-8 h-8" />
-                  </span>
+        
                   <span className="text-lg text-gray-800">Nourishing vegetarian/vegan meals</span>
                 </li>
                 <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-                  <span className="inline-block w-8 h-8">
-                    <img src="/hugeicons_yoga-02.png" alt="Yoga Icon" className="w-8 h-8" />
-                  </span>
+ 
                   <span className="text-lg text-gray-800">Daily yoga, meditation & mindfulness</span>
                 </li>
                 <li className="flex items-center gap-4">
-                  <span className="inline-block w-8 h-8">
-                    <img src="/famicons_book-outline.png" alt="Book Icon" className="w-8 h-8" />
-                  </span>
+
                   <span className="text-lg text-gray-800">Guided workshops & reflective practices</span>
                 </li>
               </ul>
@@ -670,27 +661,19 @@ export default function RetreatDetails() {
               <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">What&apos;s Not Included</h2>
               <ul className="w-full space-y-6">
                 <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-                  <span className="inline-block w-8 h-8">
-                    <img src="/mynaui_aeroplane.png" alt="Airplane Icon" className="w-8 h-8" />
-                  </span>
+
                   <span className="text-lg text-gray-800">Airfare / travel to retreat location</span>
                 </li>
                 <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-                  <span className="inline-block w-8 h-8">
-                    <img src="/solar_walking-bold.png" alt="Excursion Icon" className="w-8 h-8" />
-                  </span>
+        
                   <span className="text-lg text-gray-800">Optional excursions</span>
                 </li>
                 <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
-                  <span className="inline-block w-8 h-8">
-                    <img src="/streamline_travel-places-hot-spring-relax-location-outdoor-recreation-spa.png" alt="Spa Icon" className="w-8 h-8" />
-                  </span>
+         
                   <span className="text-lg text-gray-800">Personal spa treatments or therapies</span>
                 </li>
                 <li className="flex items-center gap-4">
-                  <span className="inline-block w-8 h-8">
-                    <img src="/mynaui_shopping-bag.png" alt="Shopping Icon" className="w-8 h-8" />
-                  </span>
+          
                   <span className="text-lg text-gray-800">Personal expenses & shopping</span>
                 </li>
               </ul>

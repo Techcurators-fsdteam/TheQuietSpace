@@ -2,7 +2,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { supabase } from '@/lib/supabse';
 import { useRouter } from 'next/navigation';
-
 export default function AddRetreatPage({ initialData = null, isEdit = false, onClose }) {
   const [title, setTitle] = useState(initialData?.title || '');
   const [date, setDate] = useState(initialData?.date || '');
@@ -26,7 +25,6 @@ export default function AddRetreatPage({ initialData = null, isEdit = false, onC
   const dateInputRef = useRef(null);
   const imageInputRef = useRef(null);
   const galleryInputRef = useRef(null);
-
   useEffect(() => {
     const fetchTeachers = async () => {
       const { data, error } = await supabase.from('teachers').select('id, name, title, description, focus_areas, image_url');
@@ -62,7 +60,6 @@ export default function AddRetreatPage({ initialData = null, isEdit = false, onC
     }
     return '';
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validationError = validateForm();
@@ -109,7 +106,6 @@ export default function AddRetreatPage({ initialData = null, isEdit = false, onC
       });
 
       const faqsData = faqs.map(cat => ({ category: cat.category, faqs: cat.faqs.map(q => ({ question: q.question, answer: q.answer })) }));
-
       if (isEdit && initialData?.id) {
         const { error: updateError } = await supabase.from('retreats').update({
           title,
@@ -154,7 +150,6 @@ export default function AddRetreatPage({ initialData = null, isEdit = false, onC
       setUploading(false);
     }
   };
-
   const handleReset = () => {
     setTitle(initialData?.title || '');
     setDate(initialData?.date || '');
@@ -176,13 +171,11 @@ export default function AddRetreatPage({ initialData = null, isEdit = false, onC
     if (imageInputRef.current) imageInputRef.current.value = '';
     if (galleryInputRef.current) galleryInputRef.current.value = '';
   };
-
   const handleImageChange = (e) => {
     const file = e.target.files?.[0] || null;
     setImage(file);
     setImagePreview(file ? URL.createObjectURL(file) : null);
   };
-
   const handleGalleryChange = (e) => {
     const files = Array.from(e.target.files || []);
     setGallery(prev => [...prev, ...files]);
@@ -381,6 +374,7 @@ export default function AddRetreatPage({ initialData = null, isEdit = false, onC
           </div>
         </form>
       </div>
+      
     </div>
   );
 }

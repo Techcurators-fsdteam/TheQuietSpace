@@ -22,6 +22,11 @@ body[data-page="white"] {
   background: #ffffff !important;
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
 .blog-card {
   border-radius: 8px;
   overflow: hidden;

@@ -105,7 +105,7 @@ const RetreatPage = () => {
             backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('/Frame 4386.png')`,
           }}
         />
-        {/* Filters overlaid on Hero - Hidden on mobile */}
+{/* Filters - Desktop Overlay */}
         <div className="absolute top-140 left-0 right-0 z-10 px-4 hidden sm:block">
           <div className="container mx-auto">
             <div className="bg-white p-4 rounded-2xl shadow-md flex items-center justify-center gap-4 sm:gap-6 lg:gap-10 flex-nowrap overflow-x-auto scrollbar-hide">
@@ -118,10 +118,11 @@ const RetreatPage = () => {
                 }}
               >
                 <option value="">Location</option>
-                {filterOptions.locations.map(loc => (
-                  <option key={loc} value={loc}>{loc}</option>
+                {filterOptions.locations.map((loc, index) => (
+                  <option key={`location-${index}-${loc}`} value={loc}>{loc}</option>
                 ))}
               </select>
+
               <select
                 className="border border-gray-300 p-2 rounded-xl text-gray-500 flex-shrink-0 sm:w-40 md:w-48 lg:w-52"
                 value={themeFilter}
@@ -131,10 +132,11 @@ const RetreatPage = () => {
                 }}
               >
                 <option value="">Theme</option>
-                {filterOptions.themes.map(theme => (
-                  <option key={theme} value={theme}>{theme}</option>
+                {filterOptions.themes.map((theme, index) => (
+                  <option key={`theme-${index}-${theme}`} value={theme}>{theme}</option>
                 ))}
               </select>
+
               <select
                 className="border border-gray-300 p-2 rounded-xl text-gray-500 flex-shrink-0 sm:w-40 md:w-48 lg:w-52"
                 value={dateFilter}
@@ -144,10 +146,11 @@ const RetreatPage = () => {
                 }}
               >
                 <option value="">Date</option>
-                {filterOptions.dates.map(date => (
-                  <option key={date} value={date}>{date}</option>
+                {filterOptions.dates.map((date, index) => (
+                  <option key={`date-${index}-${date}`} value={date}>{date}</option>
                 ))}
               </select>
+
               <div className="relative flex-shrink-0 sm:w-64 md:w-72 lg:w-80">
                 <input
                   type="text"
@@ -159,7 +162,7 @@ const RetreatPage = () => {
                     setUpcomingScroll(0);
                   }}
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-5 w-5 text-gray-400"
@@ -169,7 +172,6 @@ const RetreatPage = () => {
                     strokeWidth={2}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    aria-hidden="true"
                   >
                     <circle cx="11" cy="11" r="7" />
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -181,9 +183,86 @@ const RetreatPage = () => {
         </div>
       </section>
 
+      {/* Filters - Mobile (below hero) */}
+      <div className="block sm:hidden md:mt-0 mt-15 px-4 py-4 bg-gray-50">
+        <div className="container mx-auto">
+          <div className="bg-white p-4 rounded-2xl shadow-md space-y-3">
+          <select
+            className="w-full border border-gray-300 p-3 rounded-xl text-gray-700 bg-white"
+            value={locationFilter}
+            onChange={(e) => {
+              setLocationFilter(e.target.value);
+              setUpcomingScroll(0);
+            }}
+          >
+            <option value="">Location</option>
+            {filterOptions.locations.map((loc, index) => (
+              <option key={`location-mobile-${index}-${loc}`} value={loc}>{loc}</option>
+            ))}
+          </select>
+
+          <select
+            className="w-full border border-gray-300 p-3 rounded-xl text-gray-700 bg-white"
+            value={themeFilter}
+            onChange={(e) => {
+              setThemeFilter(e.target.value);
+              setUpcomingScroll(0);
+            }}
+          >
+            <option value="">Theme</option>
+            {filterOptions.themes.map((theme, index) => (
+              <option key={`theme-mobile-${index}-${theme}`} value={theme}>{theme}</option>
+            ))}
+          </select>
+
+          <select
+            className="w-full border border-gray-300 p-3 rounded-xl text-gray-700 bg-white"
+            value={dateFilter}
+            onChange={(e) => {
+              setDateFilter(e.target.value);
+              setUpcomingScroll(0);
+            }}
+          >
+            <option value="">Date</option>
+            {filterOptions.dates.map((date, index) => (
+              <option key={`date-mobile-${index}-${date}`} value={date}>{date}</option>
+            ))}
+          </select>
+
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search"
+              className="w-full border border-gray-300 p-3 rounded-xl pl-3 pr-10 text-gray-700 bg-white"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setUpcomingScroll(0);
+              }}
+            />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5 text-gray-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+          </div>
+          </div>
+        </div>
+      </div>
+
 
       {/* Content Section - Upcoming Retreats (Horizontal Scroll) */}
-      <div className="container bg-[#faf8f5] mx-auto px-2 sm:px-4 py-6 -mt-2">
+      <div className="container bg-[#faf8f5] mx-auto px-2 sm:px-4 py-6 sm:-mt-2">
         <h2 className="text-2xl sm:text-3xl md:mt-30 mt:22 font-semibold text-gray-800 mb-8 text-center">
           Upcoming Retreats
         </h2>
@@ -320,9 +399,9 @@ const RetreatPage = () => {
           </button>
         </div>
       </div>
-      <section className="py-12 bg-gray-100">
+      <section className="py-12 bg-[#faf8f5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center mb-8">Retreat Testimonials</h2>
+        <h2 className="text-3xl font-semibold text-center mb-8">Retreat Testimonials</h2>
         {loading ? (
           <p className="text-center">Loading testimonials...</p>
         ) : (
