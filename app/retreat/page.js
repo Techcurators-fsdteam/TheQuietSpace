@@ -267,14 +267,6 @@ const RetreatPage = () => {
           Upcoming Retreats
         </h2>
         <div className="relative">
-          <button
-            className="absolute left-2 sm:left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow rounded-full p-2 disabled:opacity-30"
-            onClick={() => setUpcomingScroll(Math.max(0, upcomingScroll - 1))}
-            disabled={upcomingScroll === 0}
-            aria-label="Scroll left"
-          >
-            ◀
-          </button>
           <div
             className="flex flex-row flex-nowrap overflow-x-auto gap-4 sm:gap-6 lg:gap-8 scrollbar-hide px-1 sm:px-10 py-2"
             style={{ WebkitOverflowScrolling: 'touch', scrollBehavior: 'smooth' }}
@@ -285,7 +277,7 @@ const RetreatPage = () => {
               </div>
             ) : (
               currentUpcomingRetreats.map((retreat) => (
-                <div key={retreat.id} className="min-w-[85vw] max-w-[90vw] sm:min-w-[320px] sm:max-w-xs flex-shrink-0">
+                <div key={retreat.id} className="min-w-[90vw] max-w-[95vw] sm:min-w-[360px] sm:max-w-sm flex-shrink-0">
                   <div className="w-full bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
                     <div className="aspect-[4/3] overflow-hidden">
                       <img
@@ -319,14 +311,6 @@ const RetreatPage = () => {
               ))
             )}
           </div>
-          <button
-            className="absolute right-2 sm:right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow rounded-full p-2 disabled:opacity-30"
-            onClick={() => setUpcomingScroll(Math.min(maxUpcomingScroll, upcomingScroll + 1))}
-            disabled={upcomingScroll >= maxUpcomingScroll}
-            aria-label="Scroll right"
-          >
-            ▶
-          </button>
         </div>
       </div>
 
@@ -337,14 +321,6 @@ const RetreatPage = () => {
           Popular Retreats
         </h2>
         <div className="relative">
-          <button
-            className="absolute left-2 sm:left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow rounded-full p-2 disabled:opacity-30"
-            onClick={() => setPopularScroll(Math.max(0, popularScroll - 1))}
-            disabled={popularScroll === 0}
-            aria-label="Scroll left"
-          >
-            ◀
-          </button>
           <div
             className="flex flex-row flex-nowrap overflow-x-auto gap-4 sm:gap-6 lg:gap-8 scrollbar-hide px-1 sm:px-10 py-2"
             style={{ WebkitOverflowScrolling: 'touch', scrollBehavior: 'smooth' }}
@@ -355,7 +331,7 @@ const RetreatPage = () => {
               </div>
             ) : (
               visiblePopularRetreats.map((retreat) => (
-                <div key={retreat.id} className="min-w-[85vw] max-w-[90vw] sm:min-w-[320px] sm:max-w-xs flex-shrink-0">
+                <div key={retreat.id} className="min-w-[90vw] max-w-[95vw] sm:min-w-[360px] sm:max-w-sm flex-shrink-0">
                   <div className="w-full bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
                     <div className="aspect-[4/3] overflow-hidden">
                       <img
@@ -389,14 +365,6 @@ const RetreatPage = () => {
               ))
             )}
           </div>
-          <button
-            className="absolute right-2 sm:right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow rounded-full p-2 disabled:opacity-30"
-            onClick={() => setPopularScroll(Math.min(maxPopularScroll, popularScroll + 1))}
-            disabled={popularScroll >= maxPopularScroll}
-            aria-label="Scroll right"
-          >
-            ▶
-          </button>
         </div>
       </div>
       <section className="py-12 bg-[#faf8f5]">
