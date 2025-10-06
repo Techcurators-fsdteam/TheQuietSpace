@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabse";
 import AddRetreatPage from "./add-retreat";
-import { Trash2, Edit2, Eye, Search } from "lucide-react";
+import { Trash2, Edit2, Eye, Search, GripVertical, Star } from "lucide-react";
 
 export default function RetreatsComponent() {
   const [retreats, setRetreats] = useState([]);
@@ -15,6 +15,45 @@ export default function RetreatsComponent() {
   const [dateFilter, setDateFilter] = useState("");
   const [instructorFilter, setInstructorFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
+  const [isReordering, setIsReordering] = useState(false);
+  const [popularRetreats, setPopularRetreats] = useState([]);
+
+  // Load popular retreats from localStorage
+  useEffect(() => {
+    const stored = localStorage.getItem('popularRetreats');
+    if (stored) {
+      try {
+        setPopularRetreats(JSON.parse(stored));
+      } catch (error) {
+        console.error('Error parsing popular retreats:', error);
+        setPopularRetreats([]);
+      }
+    }
+  }, []);
+
+  // Handle popular toggle
+  const handleTogglePopular = (retreatId) => {
+    const isCurrentlyPopular = popularRetreats.includes(retreatId);
+    let updatedPopular;
+    
+    if (isCurrentlyPopular) {
+      // Remove from popular
+      updatedPopular = popularRetreats.filter(id => id !== retreatId);
+    } else {
+      // Add to popular
+      updatedPopular = [...popularRetreats, retreatId];
+    }
+    
+    setPopularRetreats(updatedPopular);
+    localStorage.setItem('popularRetreats', JSON.stringify(updatedPopular));
+    
+    // Dispatch event for real-time updates
+    window.dispatchEvent(new CustomEvent('popularRetreatUpdated', {
+      detail: { retreatId, isPopular: !isCurrentlyPopular }
+    }));
+  };
 
   // Fetch retreats
   const fetchRetreats = async () => {
@@ -72,6 +111,72 @@ export default function RetreatsComponent() {
     else fetchRetreats();
   };
 
+  // Drag and drop handlers
+  const handleDragStart = (e, index) => {
+    setDraggedItem(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e, index) => {
+    e.preventDefault();
+    setDragOverIndex(index);
+  };
+
+  const handleDragLeave = () => {
+    setDragOverIndex(null);
+  };
+
+  const handleDrop = async (e, dropIndex) => {
+    e.preventDefault();
+    
+    if (draggedItem === null || draggedItem === dropIndex) {
+      setDraggedItem(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    const updatedRetreats = [...filteredRetreats];
+    const draggedRetreat = updatedRetreats[draggedItem];
+    
+    // Remove the dragged item
+    updatedRetreats.splice(draggedItem, 1);
+    
+    // Insert at new position
+    updatedRetreats.splice(dropIndex, 0, draggedRetreat);
+    
+    // Update local state immediately for responsive UI
+    setFilteredRetreats(updatedRetreats);
+    setIsReordering(true);
+    
+    try {
+      // Update the created_at timestamps to reflect the new order
+      const now = new Date();
+      const updates = updatedRetreats.map((retreat, index) => {
+        // Set timestamps in reverse order (newest first maintains the display order)
+        const timestamp = new Date(now.getTime() - (index * 1000)).toISOString();
+        return supabase
+          .from('retreats')
+          .update({ created_at: timestamp })
+          .eq('id', retreat.id);
+      });
+      
+      await Promise.all(updates);
+      
+      // Refresh data to ensure consistency
+      fetchRetreats();
+      
+    } catch (err) {
+      setError('Failed to update retreat order: ' + err.message);
+      // Revert local state on error
+      fetchRetreats();
+    } finally {
+      setIsReordering(false);
+    }
+    
+    setDraggedItem(null);
+    setDragOverIndex(null);
+  };
+
   // Edit retreat: open form with data
   const handleEdit = (retreat) => {
     setEditRetreat(retreat);
@@ -111,7 +216,15 @@ export default function RetreatsComponent() {
       <div className="max-w-7xl mx-auto p-6">
         {/* Header */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
-          <h1 className="text-3xl font-bold text-gray-900">Retreats Management</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-3xl font-bold text-gray-900">Retreats Management</h1>
+            {isReordering && (
+              <div className="flex items-center gap-2 text-orange-600">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-orange-600"></div>
+                <span className="text-sm font-medium">Reordering...</span>
+              </div>
+            )}
+          </div>
           <button
             onClick={() => { setShowForm(true); setEditRetreat(null); }}
             className="bg-orange-400 hover:bg-orange-500 text-white px-6 py-3 rounded-xl font-medium transition-colors duration-200 shadow-sm"
@@ -186,6 +299,46 @@ export default function RetreatsComponent() {
           </div>
         )}
 
+        {/* Popular Retreats Section */}
+        {popularRetreats.length > 0 && (
+          <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-2xl p-6 mb-8">
+            <div className="flex items-center gap-3 mb-4">
+              <Star className="w-6 h-6 text-yellow-500 fill-current" />
+              <h2 className="text-xl font-bold text-gray-900">Popular Retreats</h2>
+              <span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
+                {popularRetreats.length} retreat{popularRetreats.length !== 1 ? 's' : ''}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {retreats
+                .filter(retreat => popularRetreats.includes(retreat.id))
+                .map(retreat => (
+                  <div key={retreat.id} className="bg-white rounded-xl p-4 shadow-sm border border-yellow-200">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={retreat.image_url || "https://via.placeholder.com/60x60"}
+                        alt={retreat.title}
+                        className="w-12 h-12 rounded-lg object-cover"
+                        onError={(e) => { e.target.src = "https://via.placeholder.com/60x60"; }}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-gray-900 truncate">{retreat.title}</h3>
+                        <p className="text-sm text-gray-600">{retreat.date}</p>
+                      </div>
+                      <button
+                        onClick={() => handleTogglePopular(retreat.id)}
+                        className="text-yellow-500 hover:text-yellow-600 transition-colors"
+                        title="Remove from popular"
+                      >
+                        <Star className="w-5 h-5 fill-current" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
         {/* Retreats List */}
         {filteredRetreats.length === 0 ? (
           <div className="text-center py-20">
@@ -198,7 +351,16 @@ export default function RetreatsComponent() {
           </div>
         ) : (
           <div className="space-y-6">
-            {filteredRetreats.map((retreat) => {
+            {/* Drag instruction */}
+            <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 mb-6">
+              <div className="flex items-center gap-2 text-orange-800">
+                <GripVertical className="w-5 h-5" />
+                <span className="text-sm font-medium">
+                  Drag retreats using the grip handle to reorder them. Changes will be reflected on the public retreat page.
+                </span>
+              </div>
+            </div>
+            {filteredRetreats.map((retreat, index) => {
               const progress = retreat.capacity ? (retreat.booked / retreat.capacity) * 100 : 0;
               const instructor = retreat.teachers?.[0]?.name || "Instructor name";
               const days = 3; // Hardcoded as per original
@@ -206,7 +368,14 @@ export default function RetreatsComponent() {
               return (
                 <div
                   key={retreat.id}
-                  className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-300"
+                  className={`bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-300 ${
+                    dragOverIndex === index ? 'border-orange-500 shadow-lg transform scale-105' : ''
+                  }`}
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, index)}
+                  onDragOver={(e) => handleDragOver(e, index)}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(e) => handleDrop(e, index)}
                 >
                   <div className="flex flex-col md:flex-row">
                     {/* Image Section */}
@@ -221,6 +390,10 @@ export default function RetreatsComponent() {
                         <span className="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-medium">
                           {retreat.status || "Upcoming"}
                         </span>
+                      </div>
+                      {/* Drag handle */}
+                      <div className="absolute top-4 left-4 bg-white bg-opacity-90 p-2 rounded-lg cursor-grab hover:bg-opacity-100 transition-opacity">
+                        <GripVertical className="w-5 h-5 text-gray-600" />
                       </div>
                     </div>
 
@@ -266,6 +439,20 @@ export default function RetreatsComponent() {
 
                       {/* Actions */}
                       <div className="flex items-center gap-4">
+                        <button
+                          onClick={() => handleTogglePopular(retreat.id)}
+                          className={`${
+                            popularRetreats.includes(retreat.id)
+                              ? 'text-yellow-500 hover:text-yellow-600'
+                              : 'text-gray-400 hover:text-yellow-500'
+                          } text-sm font-medium flex items-center gap-1 transition-colors`}
+                          title={popularRetreats.includes(retreat.id) ? 'Remove from popular' : 'Add to popular'}
+                        >
+                          <Star 
+                            className={`w-4 h-4 ${popularRetreats.includes(retreat.id) ? 'fill-current' : ''}`} 
+                          />
+                          {popularRetreats.includes(retreat.id) ? 'Popular' : 'Add to Popular'}
+                        </button>
                         <button
                           onClick={() => handleEdit(retreat)}
                           className="text-blue-500 hover:text-blue-700 text-sm font-medium flex items-center gap-1 transition-colors"

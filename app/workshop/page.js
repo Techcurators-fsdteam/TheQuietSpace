@@ -45,6 +45,35 @@ const AboutSections = () => {
   useEffect(() => {
     fetchWorkshops();
     fetchPopularWorkshops();
+    
+    // Listen for popular workshops updates from admin panel
+    const handlePopularWorkshopsUpdate = (event) => {
+      console.log('Popular workshops updated from admin:', event.detail);
+      fetchPopularWorkshops();
+    };
+    
+    window.addEventListener('popularWorkshopsUpdated', handlePopularWorkshopsUpdate);
+    
+    // Also listen for localStorage changes from other tabs/windows
+    const handleStorageChange = (event) => {
+      if (event.key === 'popularWorkshops') {
+        console.log('Popular workshops changed in localStorage');
+        fetchPopularWorkshops();
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    
+    // Polling as backup - check for popular workshops changes every 30 seconds
+    const pollInterval = setInterval(() => {
+      fetchPopularWorkshops();
+    }, 30000);
+    
+    return () => {
+      window.removeEventListener('popularWorkshopsUpdated', handlePopularWorkshopsUpdate);
+      window.removeEventListener('storage', handleStorageChange);
+      clearInterval(pollInterval);
+    };
   }, []);
 
   useEffect(() => {
@@ -66,7 +95,7 @@ const AboutSections = () => {
     const { data, error } = await supabase
       .from("workshops")
       .select("*")
-      .order("event_date", { ascending: true }); // upcoming first
+      .order("created_at", { ascending: false }); // order by creation date (newest first)
     if (error) {
       setError(error.message);
     } else {
@@ -75,22 +104,36 @@ const AboutSections = () => {
     setLoading(false);
   };
 
-  // Fetch popular workshops (example: filter by a 'popular' boolean column, or by attendance)
+  // Fetch popular workshops (simple localStorage approach)
   const fetchPopularWorkshops = async () => {
+    console.log('Fetching popular workshops...');
     setLoadingPopular(true);
-    const { data, error } = await supabase
-      .from("workshops")
-      .select("*")
-      .order("event_date", { ascending: false });
-    if (error) {
-      setErrorPopular(error.message);
-    } else {
-      // Pick 3 random workshops if available
-      let randomWorkshops = [];
-      if (data && data.length > 0) {
-        randomWorkshops = [...data].sort(() => 0.5 - Math.random()).slice(0, 3);
+    try {
+      // Get popular workshop IDs from localStorage
+      const popularWorkshopIds = JSON.parse(localStorage.getItem('popularWorkshops') || '[]');
+      console.log('Popular workshop IDs from localStorage:', popularWorkshopIds);
+      
+      if (popularWorkshopIds.length === 0) {
+        console.log('No popular workshops found');
+        setPopularWorkshops([]);
+        setLoadingPopular(false);
+        return;
       }
-      setPopularWorkshops(randomWorkshops);
+
+      // Fetch workshops that are marked as popular
+      const { data, error } = await supabase
+        .from("workshops")
+        .select("*")
+        .in("id", popularWorkshopIds)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      console.log('Fetched popular workshops:', data?.length || 0, 'workshops');
+      setPopularWorkshops(data || []);
+    } catch (err) {
+      console.error('Error fetching popular workshops:', err);
+      setErrorPopular(err.message);
+      setPopularWorkshops([]);
     }
     setLoadingPopular(false);
   };
@@ -203,7 +246,8 @@ const AboutSections = () => {
 
       {/* Popular Workshops Section */}
       <section className="py-12 md:py-20 px-2 sm:px-8 bg-white">
-        <div className="flex justify-between items-center mb-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-center mb-6">
             <h2 className="text-3xl font-semibold text-center flex-1">Popular Workshops</h2>
             <button className="border border-gray-400 text-gray-900 py-2 px-4 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200 ml-4">
               View All
@@ -243,7 +287,7 @@ const AboutSections = () => {
             )}
             <div
               id="popular-workshops-scroll"
-              className="flex overflow-x-auto gap-8 scrollbar-hide px-2 py-2"
+              className="flex overflow-x-auto gap-8 scrollbar-hide px-2 py-2 justify-center"
               style={{ scrollBehavior: 'smooth' }}
             >
               {popularWorkshops.map((workshop) => (
@@ -284,6 +328,7 @@ const AboutSections = () => {
             </div>
           </div>
         )}
+        </div>
       </section>
 
 

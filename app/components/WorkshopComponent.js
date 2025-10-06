@@ -8,7 +8,9 @@ import {
   Plus,
   X,
   Calendar as CalendarIcon,
-  Image as ImageIcon
+  Image as ImageIcon,
+  GripVertical,
+  Star
 } from "lucide-react";
 
 const supabase = createClient(
@@ -36,21 +38,34 @@ const WorkshopComponent = () => {
     why_choose: "",
     cancellation_policy: ""
   });
-  const [faqCategories, setFaqCategories] = useState([{ category: "", faqs: [{ question: "", answer: "" }] }]);
   const [imageFile, setImageFile] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [availableTeachers, setAvailableTeachers] = useState([]);
   const [selectedTeachers, setSelectedTeachers] = useState([]);
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
+  const [isReordering, setIsReordering] = useState(false);
+  const [popularWorkshops, setPopularWorkshops] = useState(new Set());
+  const [faqCategories, setFaqCategories] = useState([{ category: "", faqs: [{ question: "", answer: "" }] }]);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
+      
+      // Load popular workshops from localStorage
+      const savedPopular = JSON.parse(localStorage.getItem('popularWorkshops') || '[]');
+      setPopularWorkshops(new Set(savedPopular));
+      
+      // Fetch workshops
       const { data: workshopData, error: workshopError } = await supabase
         .from("workshops")
         .select("*")
         .order("created_at", { ascending: false });
-      if (workshopError) setError(workshopError.message);
-      else setWorkshops(workshopData);
+      if (workshopError) {
+        setError(workshopError.message);
+      } else {
+        setWorkshops(workshopData);
+      }
 
       const { data: teacherData, error: teacherError } = await supabase
         .from("teachers")
@@ -67,6 +82,17 @@ const WorkshopComponent = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    setImageFile(file);
+    if (file) setFormData((prev) => ({ ...prev, image_url: URL.createObjectURL(file) }));
+  };
+
+  const handleTeacherChange = (e) => {
+    const selectedIds = Array.from(e.target.selectedOptions, (option) => Number(option.value));
+    setSelectedTeachers(selectedIds);
   };
 
   const handleFaqCategoryChange = (e, catIndex) => {
@@ -105,25 +131,27 @@ const WorkshopComponent = () => {
     }
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    setImageFile(file);
-    if (file) setFormData((prev) => ({ ...prev, image_url: URL.createObjectURL(file) }));
-  };
-
-  const handleTeacherChange = (e) => {
-    const selectedIds = Array.from(e.target.selectedOptions, (option) => Number(option.value));
-    setSelectedTeachers(selectedIds);
-  };
-
   const uploadImage = async () => {
     if (!imageFile) return formData.image_url;
+    
     const fileExt = imageFile.name.split('.').pop().toLowerCase();
-    if (!['jpg', 'jpeg', 'png', 'gif'].includes(fileExt)) throw new Error('Image must be JPG, JPEG, PNG, or GIF.');
+    console.log('File extension:', fileExt);
+    
+    if (!['jpg', 'jpeg', 'png', 'gif'].includes(fileExt)) {
+      throw new Error('Image must be JPG, JPEG, PNG, or GIF.');
+    }
+    
     const fileName = `workshop_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
+    console.log('Uploading file:', fileName);
+    
     const { error } = await supabase.storage.from("workshops-images").upload(fileName, imageFile);
-    if (error) throw error;
+    if (error) {
+      console.error('Upload error:', error);
+      throw error;
+    }
+    
     const { data } = supabase.storage.from("workshops-images").getPublicUrl(fileName);
+    console.log('Public URL:', data.publicUrl);
     return data.publicUrl;
   };
 
@@ -133,6 +161,7 @@ const WorkshopComponent = () => {
     if (!formData.location.trim()) return 'Location is required.';
     if (new Date(formData.event_date) < new Date()) return 'Event date cannot be in the past.';
     if (selectedTeachers.length === 0) return 'At least one teacher must be selected.';
+    
     for (const cat of faqCategories) {
       if (!cat.category.trim()) return 'FAQ category name is required.';
       for (const faq of cat.faqs) {
@@ -140,6 +169,7 @@ const WorkshopComponent = () => {
         if (!faq.answer.trim()) return 'FAQ answer is required.';
       }
     }
+    
     return '';
   };
 
@@ -174,7 +204,7 @@ const WorkshopComponent = () => {
     });
 
     const highlightsArray = formData.highlights
-      .split(',')
+      .split('/')
       .map((item) => item.trim())
       .filter((item) => item);
 
@@ -241,7 +271,7 @@ const WorkshopComponent = () => {
       location: workshop.location || "",
       duration: workshop.duration || "",
       type: workshop.type || "",
-      highlights: workshop.highlights ? workshop.highlights.join(', ') : "",
+      highlights: workshop.highlights ? workshop.highlights.join(' / ') : "",
       included: workshop.included || "",
       not_included: workshop.not_included || "",
       why_choose: workshop.why_choose || "",
@@ -261,6 +291,79 @@ const WorkshopComponent = () => {
     setShowModal(true);
   };
 
+  const handleDragStart = (e, index) => {
+    setDraggedItem(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e, index) => {
+    e.preventDefault();
+    setDragOverIndex(index);
+  };
+
+  const handleDragLeave = () => {
+    setDragOverIndex(null);
+  };
+
+  const handleDrop = async (e, dropIndex) => {
+    e.preventDefault();
+    
+    if (draggedItem === null || draggedItem === dropIndex) {
+      setDraggedItem(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    const updatedWorkshops = [...workshops];
+    const draggedWorkshop = updatedWorkshops[draggedItem];
+    
+    // Remove the dragged item
+    updatedWorkshops.splice(draggedItem, 1);
+    
+    // Insert at new position
+    updatedWorkshops.splice(dropIndex, 0, draggedWorkshop);
+    
+    // Update local state immediately for responsive UI
+    setWorkshops(updatedWorkshops);
+    setIsReordering(true);
+    
+    try {
+      // Update the created_at timestamps to reflect the new order
+      const now = new Date();
+      const updates = updatedWorkshops.map((workshop, index) => {
+        // Set timestamps in reverse order (newest first maintains the display order)
+        const timestamp = new Date(now.getTime() - (index * 1000)).toISOString();
+        return supabase
+          .from('workshops')
+          .update({ created_at: timestamp })
+          .eq('id', workshop.id);
+      });
+      
+      await Promise.all(updates);
+      
+      // Refresh data to ensure consistency
+      const { data } = await supabase
+        .from("workshops")
+        .select("*")
+        .order("created_at", { ascending: false });
+      setWorkshops(data);
+      
+    } catch (err) {
+      setError('Failed to update workshop order: ' + err.message);
+      // Revert local state on error
+      const { data } = await supabase
+        .from("workshops")
+        .select("*")
+        .order("created_at", { ascending: false });
+      setWorkshops(data);
+    } finally {
+      setIsReordering(false);
+    }
+    
+    setDraggedItem(null);
+    setDragOverIndex(null);
+  };
+
   const handleDelete = async (id) => {
     if (!confirm("Are you sure you want to delete this workshop?")) return;
     try {
@@ -268,6 +371,46 @@ const WorkshopComponent = () => {
       if (error) throw error;
       const { data } = await supabase.from("workshops").select("*").order("created_at", { ascending: false });
       setWorkshops(data);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleTogglePopular = (id) => {
+    console.log('Toggle popular clicked for workshop ID:', id);
+    
+    const newPopularWorkshops = new Set(popularWorkshops);
+    
+    if (newPopularWorkshops.has(id)) {
+      newPopularWorkshops.delete(id);
+      console.log('Removed from popular');
+    } else {
+      newPopularWorkshops.add(id);
+      console.log('Added to popular');
+    }
+    
+    setPopularWorkshops(newPopularWorkshops);
+    
+    // Save to localStorage
+    const popularArray = Array.from(newPopularWorkshops);
+    localStorage.setItem('popularWorkshops', JSON.stringify(popularArray));
+    console.log('Updated popular workshops:', popularArray);
+    
+    // Trigger custom event to notify frontend
+    window.dispatchEvent(new CustomEvent('popularWorkshopsUpdated', {
+      detail: { popularWorkshops: popularArray }
+    }));
+  };
+
+  const refreshWorkshops = async () => {
+    try {
+      const { data: workshopData, error } = await supabase
+        .from("workshops")
+        .select("*")
+        .order("created_at", { ascending: false });
+        
+      if (error) throw error;
+      setWorkshops(workshopData);
     } catch (err) {
       setError(err.message);
     }
@@ -295,7 +438,15 @@ const WorkshopComponent = () => {
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
           <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-white">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-              <h1 className="text-3xl font-extrabold text-gray-900">Workshops</h1>
+              <div className="flex items-center gap-3">
+                <h1 className="text-3xl font-extrabold text-gray-900">Workshops</h1>
+                {isReordering && (
+                  <div className="flex items-center gap-2 text-indigo-600">
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-indigo-600"></div>
+                    <span className="text-sm font-medium">Reordering...</span>
+                  </div>
+                )}
+              </div>
               <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
                 <div className="relative w-full sm:w-64">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -333,7 +484,12 @@ const WorkshopComponent = () => {
             <table className="w-full">
               <thead>
                 <tr className="bg-gray-50 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">
-                  <th className="px-6 py-4">Name</th>
+                  <th className="px-6 py-4">
+                    <div className="flex items-center gap-2">
+                      <GripVertical className="w-4 h-4" />
+                      Name (Drag to reorder)
+                    </div>
+                  </th>
                   <th className="px-6 py-4">Type</th>
                   <th className="px-6 py-4">Date</th>
                   <th className="px-6 py-4">Location</th>
@@ -350,9 +506,24 @@ const WorkshopComponent = () => {
                     </td>
                   </tr>
                 ) : (
-                  filteredWorkshops.map((workshop) => (
-                    <tr key={workshop.id} className="hover:bg-indigo-50 hover:shadow-md transition-all duration-200">
-                      <td className="px-6 py-4 font-medium">{workshop.name}</td>
+                  filteredWorkshops.map((workshop, index) => (
+                    <tr 
+                      key={workshop.id} 
+                      className={`hover:bg-indigo-50 hover:shadow-md transition-all duration-200 ${
+                        dragOverIndex === index ? 'bg-indigo-100 border-l-4 border-indigo-500' : ''
+                      }`}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, index)}
+                      onDragOver={(e) => handleDragOver(e, index)}
+                      onDragLeave={handleDragLeave}
+                      onDrop={(e) => handleDrop(e, index)}
+                    >
+                      <td className="px-6 py-4 font-medium">
+                        <div className="flex items-center gap-3">
+                          <GripVertical className="w-5 h-5 text-gray-400 cursor-grab hover:text-gray-600" />
+                          {workshop.name}
+                        </div>
+                      </td>
                       <td className="px-6 py-4">{workshop.type || "N/A"}</td>
                       <td className="px-6 py-4">{workshop.event_date ? new Date(workshop.event_date).toLocaleString() : "N/A"}</td>
                       <td className="px-6 py-4">{workshop.location || "N/A"}</td>
@@ -360,6 +531,20 @@ const WorkshopComponent = () => {
                       <td className="px-6 py-4">{workshop.image_url ? <img src={workshop.image_url} alt="Workshop" className="w-20 h-12 object-cover rounded-lg shadow-sm" /> : "No image"}</td>
                       <td className="px-6 py-4 flex gap-3">
                         <button onClick={() => handleEdit(workshop)} className="text-indigo-500 hover:text-indigo-700 transition-all duration-200"><Pencil className="w-5 h-5" /></button>
+                        <button 
+                          onClick={() => {
+                            console.log('Star clicked for workshop:', { id: workshop.id, name: workshop.name });
+                            handleTogglePopular(workshop.id);
+                          }} 
+                          className={`transition-all duration-200 ${
+                            popularWorkshops.has(workshop.id)
+                              ? 'text-yellow-500 hover:text-yellow-700' 
+                              : 'text-gray-400 hover:text-yellow-500'
+                          }`}
+                          title={popularWorkshops.has(workshop.id) ? 'Remove from Popular' : 'Mark as Popular'}
+                        >
+                          <Star className={`w-5 h-5 ${popularWorkshops.has(workshop.id) ? 'fill-current' : ''}`} />
+                        </button>
                         <button onClick={() => handleDelete(workshop.id)} className="text-red-500 hover:text-red-700 transition-all duration-200"><Trash2 className="w-5 h-5" /></button>
                       </td>
                     </tr>
@@ -475,17 +660,18 @@ const WorkshopComponent = () => {
                       />
                     </div>
                     <div>
-                      <label htmlFor="highlights" className="block text-sm font-medium text-gray-700 mb-1">Highlights (/)</label>
+                      <label htmlFor="highlights" className="block text-sm font-medium text-gray-700 mb-1">Highlights (forward slash separated)</label>
                       <textarea
                         id="highlights"
                         name="highlights"
                         value={formData.highlights}
                         onChange={handleInputChange}
                         rows={3}
-                        placeholder="e.g., Meditation/Ritual"
+                        placeholder="e.g., Meditation / Ritual / Yoga"
                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white bg-opacity-80 shadow-sm transition-all duration-200"
                       />
                     </div>
+                    
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <label className="block text-sm font-medium text-gray-700">FAQs</label>

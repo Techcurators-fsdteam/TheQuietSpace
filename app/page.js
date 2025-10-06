@@ -11,19 +11,22 @@ const HeroSection = () => {
       id: 'retreats',
       title: 'Retreats',
       image: '/interior-design-yoga-space.jpg',
-      alt: 'Beautiful yoga studio with meditation cushions and large windows'
+      alt: 'Beautiful yoga studio with meditation cushions and large windows',
+      route: '/retreat'
     },
     {
       id: 'workshop',
       title: 'Workshop',
       image: '/prototype (1).png',
-      alt: 'Meditation workshop with golden sunlight streaming through windows'
+      alt: 'Meditation workshop with golden sunlight streaming through windows',
+      route: '/workshop'
     },
     {
       id: 'learning',
       title: 'Learning hub',
       image: '/prototype.png',
-      alt: 'Modern learning space with natural lighting and yoga mats'
+      alt: 'Modern learning space with natural lighting and yoga mats',
+      route: '/learning'
     }
   ]
   const [activeTab, setActiveTab] = React.useState('retreats')
@@ -93,8 +96,8 @@ const HeroSection = () => {
       <section className="py-8 sm:py-12 md:py-16 lg:py-20 bg-white w-full">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Title */}
-          <div className="text-center mb-8 sm:mb-12 lg:mb-16">
-            <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-gray-900 mb-6 sm:mb-8 leading-tight">
+          <div className="text-center mb-6 sm:mb-8 lg:mb-10">
+            <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-gray-900 mb-4 sm:mb-6 leading-tight">
               What We Bring To You
             </h2>
 
@@ -102,15 +105,11 @@ const HeroSection = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center space-y-3 sm:space-y-0 sm:space-x-6 lg:space-x-12 overflow-x-auto pb-2">
               {services.map((service, index) => (
                 <React.Fragment key={service.id}>
-                  <button
-                    onClick={() => setActiveTab(service.id)}
-                    className={`text-sm sm:text-base md:text-lg lg:text-xl font-medium transition-all duration-300 hover:scale-105 px-2 py-1 whitespace-nowrap ${activeTab === service.id
-                        ? 'text-[#C1A050] font-bold'
-                        : 'text-gray-600 hover:text-[#C1A050]'
-                      }`}
+                  <span
+                    className="text-sm sm:text-base md:text-lg lg:text-xl font-medium px-2 py-1 whitespace-nowrap text-gray-600"
                   >
                     {service.title}
-                  </button>
+                  </span>
                   {index < services.length - 1 && (
                     <div className="hidden sm:block w-px h-6 bg-gray-300 flex-shrink-0"></div>
                   )}
@@ -122,9 +121,10 @@ const HeroSection = () => {
           {/* Image Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
             {services.map((service, index) => (
-              <div
+              <Link
                 key={service.id}
-                className="group relative overflow-hidden rounded-xl sm:rounded-2xl lg:rounded-3xl transition-all duration-500 hover:scale-105 hover:shadow-2xl"
+                href={service.route}
+                className="group relative overflow-hidden rounded-xl sm:rounded-2xl lg:rounded-3xl transition-all duration-500 hover:scale-105 hover:shadow-2xl block"
               >
                 {/* Image Container */}
                 <div className="relative h-64 sm:h-72 md:h-80 lg:h-96 w-full">
@@ -152,7 +152,7 @@ const HeroSection = () => {
                   {/* Hover Effect Border */}
                   <div className="absolute inset-0 border-2 border-amber-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl sm:rounded-2xl lg:rounded-3xl"></div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
 

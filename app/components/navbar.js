@@ -49,7 +49,7 @@ const Navbar = () => {
     <nav
       role="navigation"
       aria-label="Main navigation"
-      className="fixed top-2 left-1/2 -translate-x-1/2 z-50 w-[95%] sm:w-[90%] max-w-7xl bg-white/95 backdrop-blur-sm border border-gray-200 rounded-2xl sm:rounded-3xl shadow-sm overflow-hidden"
+      className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-2xl sm:rounded-3xl shadow-sm w-[calc(100%-16px)] sm:w-[calc(100%-32px)] max-w-7xl mx-auto fixed top-2 z-50 left-1/2 transform -translate-x-1/2"
     >
       <div className="m-0 p-0 w-full">
         <div className="px-3 sm:px-6 w-full">
@@ -61,7 +61,7 @@ const Navbar = () => {
                 className="flex items-center"
                 onClick={closeMobileMenu}
               >
-                <div className="relative w-28 h-7 xs:w-32 xs:h-8 sm:w-36 sm:h-9 md:w-40 md:h-10 lg:w-44 lg:h-11 xl:w-48 xl:h-12">
+                <div className="relative w-32 h-8 xs:w-36 xs:h-9 sm:w-40 sm:h-10 md:w-48 md:h-12 lg:w-66 lg:h-34">
                   <Image
                     src="/logo.svg"
                     alt="The Quiet Space Logo"
@@ -74,65 +74,65 @@ const Navbar = () => {
             </div>
 
             {/* Desktop Navigation Menu */}
-            <div className="hidden lg:flex items-center justify-end flex-grow space-x-1 xl:space-x-2 2xl:space-x-4 pr-0 xl:pr-1 2xl:pr-2">
+            <div className="hidden lg:flex items-center justify-end flex-grow space-x-4 xl:space-x-6 pr-2 xl:pr-4">
               <Link
                 href="/about"
-                className="text-gray-900 font-sans text-xs xl:text-sm 2xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-0.5 xl:px-1 2xl:px-2 py-1 whitespace-nowrap"
+                className="text-gray-900 font-sans text-sm xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-1 xl:px-2 py-1 whitespace-nowrap"
                 onClick={closeMobileMenu}
               >
-                About
+                About Us
               </Link>
               <Link
                 href="/retreat"
-                className="text-gray-900 font-sans text-xs xl:text-sm 2xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-0.5 xl:px-1 2xl:px-2 py-1 whitespace-nowrap"
+                className="text-gray-900 font-sans text-sm xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-1 xl:px-2 py-1 whitespace-nowrap"
                 onClick={closeMobileMenu}
               >
                 Retreats
               </Link>
               <Link
                 href="/workshop"
-                className="text-gray-900 font-sans text-xs xl:text-sm 2xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-0.5 xl:px-1 2xl:px-2 py-1 whitespace-nowrap"
+                className="text-gray-900 font-sans text-sm xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-1 xl:px-2 py-1 whitespace-nowrap"
                 onClick={closeMobileMenu}
               >
                 Workshop
               </Link>
               <Link
                 href="/membership"
-                className="text-gray-900 font-sans text-xs xl:text-sm 2xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-0.5 xl:px-1 2xl:px-2 py-1 whitespace-nowrap"
+                className="text-gray-900 font-sans text-sm xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-1 xl:px-2 py-1 whitespace-nowrap"
                 onClick={closeMobileMenu}
               >
                 Membership
               </Link>
               <Link
                 href="/yoga-teacher-training"
-                className="text-gray-900 font-sans text-xs xl:text-sm 2xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-0.5 xl:px-1 2xl:px-2 py-1 whitespace-nowrap"
+                className="text-gray-900 font-sans text-sm xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-1 xl:px-2 py-1 whitespace-nowrap"
                 onClick={closeMobileMenu}
               >
                 Yoga Training
               </Link>
               <Link
                 href="/contact"
-                className="text-gray-900 font-sans text-xs xl:text-sm 2xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-0.5 xl:px-1 2xl:px-2 py-1 whitespace-nowrap"
+                className="text-gray-900 font-sans text-sm xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-1 xl:px-2 py-1 whitespace-nowrap"
                 onClick={closeMobileMenu}
               >
                 Contact
               </Link>
               {user ? (
-                <div className="flex items-center space-x-1 xl:space-x-2">
+                <div className="flex items-center space-x-2">
                   <Image
                     src={user.user_metadata.avatar_url}
                     alt={user.user_metadata.full_name || "User"}
-                    width={20}
-                    height={20}
-                    className="rounded-full xl:w-6 xl:h-6 2xl:w-7 2xl:h-7"
+                    width={28}
+                    height={28}
+                    className="rounded-full"
                   />
                   <button
                     onClick={handleSignOut}
-                    className="text-gray-700 hover:text-[#C1A050] p-0.5 xl:p-1 rounded-md"
+                    className="text-gray-700 hover:text-[#C1A050] p-1 rounded-md"
                     aria-label="Sign out"
                   >
                     <svg
-                      className="w-3 h-3 xl:w-4 xl:h-4"
+                      className="w-4 h-4"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -149,7 +149,7 @@ const Navbar = () => {
               ) : (
                 <Link
                   href="/auth"
-                  className="flex items-center text-gray-900 font-sans text-xs xl:text-sm 2xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-0.5 xl:px-1 2xl:px-2 py-1 whitespace-nowrap"
+                  className="flex items-center text-gray-900 font-sans text-sm xl:text-base font-semibold hover:text-[#C1A050] transition-colors duration-200 px-1 xl:px-2 py-1 whitespace-nowrap"
                   onClick={closeMobileMenu}
                 >
                   Sign In
@@ -204,10 +204,10 @@ const Navbar = () => {
 
           {/* Mobile Menu */}
           <div
-            className={`lg:hidden transition-all duration-300 ease-in-out overflow-hidden ${
+            className={`lg:hidden transition-all duration-300 ease-in-out ${
               isMobileMenuOpen
-                ? "max-h-[500px] opacity-100"
-                : "max-h-0 opacity-0"
+                ? "max-h-96 opacity-100"
+                : "max-h-0 opacity-0 overflow-hidden"
             } w-full`}
           >
              
@@ -227,11 +227,11 @@ const Navbar = () => {
                 Retreats
               </Link>
               <Link
-                href="/workshops"
+                href="/workshop"
                 className="block px-3 py-2.5 sm:py-3 text-gray-700 hover:text-[#C1A050] hover:bg-[#C1A050]/10 font-medium text-sm sm:text-base rounded-lg transition-colors duration-200 text-center"
                 onClick={closeMobileMenu}
               >
-                workshops
+                Workshop
               </Link>
               <Link
                 href="/membership"

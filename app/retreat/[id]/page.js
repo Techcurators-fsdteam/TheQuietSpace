@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabse';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function RetreatDetails() {
   const params = useParams();
@@ -385,7 +386,11 @@ export default function RetreatDetails() {
           <div className="space-y-3 sm:space-y-4 flex flex-col h-full">
             <div className="mb-2">
               <div className="text-sm text-gray-600">
-                Retreat &gt; {retreat.title || 'The Quiet Space'}
+                <Link href="/retreat" className="hover:text-gray-800 hover:underline transition-colors">
+                  Retreat
+                </Link>
+                <span className="mx-1">&gt;</span>
+                <span>{retreat.title || 'The Quiet Space'}</span>
               </div>
             </div>
             <div className="relative w-full flex-1 rounded-xl overflow-hidden shadow-lg bg-gray-200">
@@ -473,6 +478,7 @@ export default function RetreatDetails() {
             <div className="bg-white overflow-y-auto flex-1">
               <div className="space-y-4 sm:space-y-6 p-4">
                 <div>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">{retreat.title || 'The Quiet Space'}</h1>
                   <h2 className="text-lg font-semibold text-gray-900 mb-1 sm:mb-2">Description</h2>
                   <div className="text-gray-600 text-sm leading-relaxed">
                     {retreat.description
@@ -657,28 +663,58 @@ export default function RetreatDetails() {
             <div className="bg-[#faf8f5] p-8 shadow-none flex flex-col items-center">
               <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">What&apos;s Included</h2>
               <ul className="w-full space-y-6">
-                {retreat.includedItems.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className={`flex items-center gap-4 ${idx < retreat.includedItems.length - 1 ? 'border-b border-gray-200 pb-4' : ''}`}
-                  >
-                    <span className="text-lg text-gray-800">{item}</span>
-                  </li>
-                ))}
+                {retreat.includedItems && retreat.includedItems.length > 0 ? (
+                  retreat.includedItems.map((item, index) => (
+                    <li key={index} className={`flex items-center gap-4 ${index !== retreat.includedItems.length - 1 ? 'border-b border-gray-200 pb-4' : ''}`}>
+                      <span className="text-lg text-gray-800">{item}</span>
+                    </li>
+                  ))
+                ) : (
+                  // Fallback to default items if no data available
+                  <>
+                    <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
+                      <span className="text-lg text-gray-800">Comfortable stay in serene surroundings</span>
+                    </li>
+                    <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
+                      <span className="text-lg text-gray-800">Nourishing vegetarian/vegan meals</span>
+                    </li>
+                    <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
+                      <span className="text-lg text-gray-800">Daily yoga, meditation & mindfulness</span>
+                    </li>
+                    <li className="flex items-center gap-4">
+                      <span className="text-lg text-gray-800">Guided workshops & reflective practices</span>
+                    </li>
+                  </>
+                )}
               </ul>
             </div>
             {/* What's Not Included */}
             <div className="bg-[#faf8f5] p-8 shadow-none flex flex-col items-center">
               <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">What&apos;s Not Included</h2>
               <ul className="w-full space-y-6">
-                {retreat.notIncludedItems.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className={`flex items-center gap-4 ${idx < retreat.notIncludedItems.length - 1 ? 'border-b border-gray-200 pb-4' : ''}`}
-                  >
-                    <span className="text-lg text-gray-800">{item}</span>
-                  </li>
-                ))}
+                {retreat.notIncludedItems && retreat.notIncludedItems.length > 0 ? (
+                  retreat.notIncludedItems.map((item, index) => (
+                    <li key={index} className={`flex items-center gap-4 ${index !== retreat.notIncludedItems.length - 1 ? 'border-b border-gray-200 pb-4' : ''}`}>
+                      <span className="text-lg text-gray-800">{item}</span>
+                    </li>
+                  ))
+                ) : (
+                  // Fallback to default items if no data available
+                  <>
+                    <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
+                      <span className="text-lg text-gray-800">Airfare / travel to retreat location</span>
+                    </li>
+                    <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
+                      <span className="text-lg text-gray-800">Optional excursions</span>
+                    </li>
+                    <li className="flex items-center gap-4 border-b border-gray-200 pb-4">
+                      <span className="text-lg text-gray-800">Personal spa treatments or therapies</span>
+                    </li>
+                    <li className="flex items-center gap-4">
+                      <span className="text-lg text-gray-800">Personal expenses & shopping</span>
+                    </li>
+                  </>
+                )}
               </ul>
             </div>
           </div>

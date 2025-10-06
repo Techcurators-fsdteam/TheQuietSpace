@@ -803,9 +803,53 @@ const WorkshopDetails = () => {
 
               {activeTab === 'details' && (
                 <div className="space-y-6">
-                  <div className="text-center py-6 sm:py-8">
-                    <p className="text-gray-500 text-sm sm:text-base">Additional details will be provided upon registration.</p>
-                  </div>
+                  {workshop.faqs && workshop.faqs.length > 0 ? (
+                    workshop.faqs.map((category, categoryIndex) => (
+                      <div key={categoryIndex} className="bg-white rounded-xl border border-gray-100 shadow-sm">
+                        <div className="p-4 sm:p-6">
+                          <h4 className="text-lg font-semibold text-gray-900 mb-4">{category.category}</h4>
+                          <div className="space-y-3">
+                            {category.faqs && category.faqs.length > 0 ? (
+                              category.faqs.map((faq, faqIndex) => (
+                                <div key={faqIndex} className="border-b border-gray-200 last:border-b-0 pb-3 last:pb-0">
+                                  <button
+                                    onClick={() => toggleFaq(categoryIndex, faqIndex)}
+                                    className="w-full flex justify-between items-center py-2 text-left focus:outline-none"
+                                  >
+                                    <span className="text-sm sm:text-base font-medium text-gray-800 pr-4">
+                                      {faq.question}
+                                    </span>
+                                    <span className="text-gray-400 flex-shrink-0">
+                                      {expandedFaqs[`${categoryIndex}-${faqIndex}`] ? (
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                      ) : (
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                        </svg>
+                                      )}
+                                    </span>
+                                  </button>
+                                  {expandedFaqs[`${categoryIndex}-${faqIndex}`] && (
+                                    <div className="mt-2 py-3 px-2 text-gray-700 text-sm sm:text-base bg-gray-50 rounded">
+                                      {faq.answer}
+                                    </div>
+                                  )}
+                                </div>
+                              ))
+                            ) : (
+                              <p className="text-gray-500 text-sm">No FAQs available for this category.</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-6 sm:py-8">
+                      <p className="text-gray-500 text-sm sm:text-base">No FAQs available for this workshop.</p>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
