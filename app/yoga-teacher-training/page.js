@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -207,7 +206,7 @@ const AboutSections = () => {
             <h2 className="text-3xl font-semibold text-center flex-1">Training Programs</h2>
           </div>
           {trainingPrograms.length > 0 ? (
-            <div className="flex flex-row flex-nowrap gap-6 md:gap-10 py-4 px-1 md:px-8 justify-center">
+            <div className="flex overflow-x-auto gap-6 md:gap-10 py-4 px-1 md:px-8 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 snap-x snap-mandatory">
               {trainingPrograms.map((program) => (
                 <div
                   key={program.id}
@@ -374,7 +373,6 @@ const AboutSections = () => {
 
           <h3 className="mt-10 text-2xl font-semibold">Ready to Begin?</h3>
           <p className="text-lg text-gray-700 mt-4">Invest in your health, your peace, and your spirit.</p>
-          <p className="text-lg text-gray-700 mt-2 mb-6">Click below to sign up and step onto the mat with us.</p>
           
         </div>
       </section>

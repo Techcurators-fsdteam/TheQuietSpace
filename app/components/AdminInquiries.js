@@ -21,6 +21,14 @@ const AdminDashboard = () => {
     email: '',
     phone: '',
     created_at: '',
+    wellness_program: '',
+    accommodation: '',
+    date: '',
+    country: '',
+    destination: '',
+    number_of_persons: '',
+    payment_status: '',
+    amount: '',
   });
   const [loading, setLoading] = useState({ contact_requests: true, workshop_registrations: true });
   const [error, setError] = useState({ contact_requests: null, workshop_registrations: null });
@@ -54,6 +62,14 @@ const AdminDashboard = () => {
             email,
             phone,
             created_at,
+            wellness_program,
+            accommodation,
+            date,
+            country,
+            destination,
+            number_of_persons,
+            payment_status,
+            amount,
             workshops (name)
           `)
           .order('created_at', { ascending: false });
@@ -126,6 +142,46 @@ const AdminDashboard = () => {
         new Date(item.created_at).toISOString().split('T')[0].includes(workshopFilters.created_at)
       );
     }
+    if (workshopFilters.wellness_program) {
+      filteredWorkshops = filteredWorkshops.filter((item) =>
+        item.wellness_program?.toLowerCase().includes(workshopFilters.wellness_program.toLowerCase())
+      );
+    }
+    if (workshopFilters.accommodation) {
+      filteredWorkshops = filteredWorkshops.filter((item) =>
+        item.accommodation?.toLowerCase().includes(workshopFilters.accommodation.toLowerCase())
+      );
+    }
+    if (workshopFilters.date) {
+      filteredWorkshops = filteredWorkshops.filter((item) =>
+        item.date?.toString().includes(workshopFilters.date)
+      );
+    }
+    if (workshopFilters.country) {
+      filteredWorkshops = filteredWorkshops.filter((item) =>
+        item.country?.toLowerCase().includes(workshopFilters.country.toLowerCase())
+      );
+    }
+    if (workshopFilters.destination) {
+      filteredWorkshops = filteredWorkshops.filter((item) =>
+        item.destination?.toLowerCase().includes(workshopFilters.destination.toLowerCase())
+      );
+    }
+    if (workshopFilters.number_of_persons) {
+      filteredWorkshops = filteredWorkshops.filter((item) =>
+        item.number_of_persons?.toString().includes(workshopFilters.number_of_persons)
+      );
+    }
+    if (workshopFilters.payment_status) {
+      filteredWorkshops = filteredWorkshops.filter((item) =>
+        item.payment_status?.toLowerCase().includes(workshopFilters.payment_status.toLowerCase())
+      );
+    }
+    if (workshopFilters.amount) {
+      filteredWorkshops = filteredWorkshops.filter((item) =>
+        item.amount?.toString().includes(workshopFilters.amount)
+      );
+    }
     setFilteredWorkshopRegistrations(filteredWorkshops);
   }, [contactFilters, contactRequests, workshopFilters, workshopRegistrations]);
 
@@ -169,6 +225,14 @@ const AdminDashboard = () => {
         if (workshopFilters.email && !item.email.toLowerCase().includes(workshopFilters.email.toLowerCase())) return false;
         if (workshopFilters.phone && !item.phone?.toLowerCase().includes(workshopFilters.phone.toLowerCase())) return false;
         if (workshopFilters.created_at && !new Date(item.created_at).toISOString().split('T')[0].includes(workshopFilters.created_at)) return false;
+        if (workshopFilters.wellness_program && !item.wellness_program?.toLowerCase().includes(workshopFilters.wellness_program.toLowerCase())) return false;
+        if (workshopFilters.accommodation && !item.accommodation?.toLowerCase().includes(workshopFilters.accommodation.toLowerCase())) return false;
+        if (workshopFilters.date && !item.date?.toString().includes(workshopFilters.date)) return false;
+        if (workshopFilters.country && !item.country?.toLowerCase().includes(workshopFilters.country.toLowerCase())) return false;
+        if (workshopFilters.destination && !item.destination?.toLowerCase().includes(workshopFilters.destination.toLowerCase())) return false;
+        if (workshopFilters.number_of_persons && !item.number_of_persons?.toString().includes(workshopFilters.number_of_persons)) return false;
+        if (workshopFilters.payment_status && !item.payment_status?.toLowerCase().includes(workshopFilters.payment_status.toLowerCase())) return false;
+        if (workshopFilters.amount && !item.amount?.toString().includes(workshopFilters.amount)) return false;
         return true;
       }));
     } catch (err) {
@@ -185,99 +249,97 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4">Admin Dashboard</h1>
-      <div className="mb-4">
+    <div className="container mx-auto p-6 bg-gray-50 min-h-screen">
+      <h1 className="text-3xl font-bold text-gray-800 mb-6">Admin Dashboard</h1>
+      <div className="mb-6 flex space-x-4">
         <button
           onClick={() => setActiveTab('contact_requests')}
-          className={`px-4 py-2 mr-2 rounded ${activeTab === 'contact_requests' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700'}`}
+          className={`px-6 py-2 rounded-lg font-medium transition-all duration-300 ${
+            activeTab === 'contact_requests'
+              ? 'bg-blue-600 text-white shadow-lg'
+              : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-100'
+          }`}
         >
           Contact Requests
         </button>
         <button
           onClick={() => setActiveTab('workshop_registrations')}
-          className={`px-4 py-2 rounded ${activeTab === 'workshop_registrations' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700'}`}
+          className={`px-6 py-2 rounded-lg font-medium transition-all duration-300 ${
+            activeTab === 'workshop_registrations'
+              ? 'bg-blue-600 text-white shadow-lg'
+              : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-100'
+          }`}
         >
           Workshop Registrations
         </button>
       </div>
 
       {activeTab === 'contact_requests' && (
-        <div>
-          <h2 className="text-xl font-semibold mb-4">Contact Requests</h2>
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <h2 className="text-2xl font-semibold text-gray-700 mb-4">Contact Requests</h2>
           {loading.contact_requests ? (
-            <div className="text-center p-4">Loading...</div>
+            <div className="text-center p-6 text-gray-500">
+              <svg className="animate-spin h-8 w-8 mx-auto text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8h8a8 8 0 01-16 0z"></path>
+              </svg>
+              Loading...
+            </div>
           ) : error.contact_requests ? (
-            <div className="text-center p-4 text-red-500">Error: {error.contact_requests}</div>
+            <div className="text-center p-6 text-red-500 font-medium">Error: {error.contact_requests}</div>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                <input
-                  type="text"
-                  name="retreat_name"
-                  placeholder="Filter by Retreat Name"
-                  value={contactFilters.retreat_name}
-                  onChange={handleContactFilterChange}
-                  className="border p-2 rounded w-full"
-                />
-                <input
-                  type="text"
-                  name="email"
-                  placeholder="Filter by Email"
-                  value={contactFilters.email}
-                  onChange={handleContactFilterChange}
-                  className="border p-2 rounded w-full"
-                />
-                <input
-                  type="text"
-                  name="phone"
-                  placeholder="Filter by Phone"
-                  value={contactFilters.phone}
-                  onChange={handleContactFilterChange}
-                  className="border p-2 rounded w-full"
-                />
-                <input
-                  type="text"
-                  name="created_at"
-                  placeholder="Filter by Date (YYYY-MM-DD)"
-                  value={contactFilters.created_at}
-                  onChange={handleContactFilterChange}
-                  className="border p-2 rounded w-full"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                {[
+                  { name: 'retreat_name', placeholder: 'Filter by Retreat Name' },
+                  { name: 'email', placeholder: 'Filter by Email' },
+                  { name: 'phone', placeholder: 'Filter by Phone' },
+                  { name: 'created_at', placeholder: 'Filter by Date (YYYY-MM-DD)' },
+                ].map((filter) => (
+                  <input
+                    key={filter.name}
+                    type="text"
+                    name={filter.name}
+                    placeholder={filter.placeholder}
+                    value={contactFilters[filter.name]}
+                    onChange={handleContactFilterChange}
+                    className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                  />
+                ))}
               </div>
               <div className="overflow-x-auto">
-                <table className="min-w-full bg-white border border-gray-300">
+                <table className="min-w-full bg-white border border-gray-200 rounded-lg">
                   <thead>
-                    <tr className="bg-gray-100">
-                      <th className="py-2 px-4 border-b text-left">ID</th>
-                      <th className="py-2 px-4 border-b text-left">Retreat Name</th>
-                      <th className="py-2 px-4 border-b text-left">Email</th>
-                      <th className="py-2 px-4 border-b text-left">Phone</th>
-                      <th className="py-2 px-4 border-b text-left">Created At</th>
-                      <th className="py-2 px-4 border-b text-left">Actions</th>
+                    <tr className="bg-gray-100 text-gray-600 text-sm uppercase tracking-wider">
+                      <th className="py-3 px-6 text-left">ID</th>
+                      <th className="py-3 px-6 text-left">Retreat Name</th>
+                      <th className="py-3 px-6 text-left">Email</th>
+                      <th className="py-3 px-6 text-left">Phone</th>
+                      <th className="py-3 px-6 text-left">Created At</th>
+                      <th className="py-3 px-6 text-left">Actions</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="text-gray-700">
                     {filteredContactRequests.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-2 px-4 text-center">
+                        <td colSpan={6} className="py-4 px-6 text-center text-gray-500">
                           No data found
                         </td>
                       </tr>
                     ) : (
                       filteredContactRequests.map((item) => (
-                        <tr key={item.id} className="hover:bg-gray-50">
-                          <td className="py-2 px-4 border-b">{item.id}</td>
-                          <td className="py-2 px-4 border-b">{item.retreat_name}</td>
-                          <td className="py-2 px-4 border-b">{item.email}</td>
-                          <td className="py-2 px-4 border-b">{item.phone || '-'}</td>
-                          <td className="py-2 px-4 border-b">
+                        <tr key={item.id} className="hover:bg-gray-50 transition-all duration-200">
+                          <td className="py-4 px-6 border-b">{item.id}</td>
+                          <td className="py-4 px-6 border-b">{item.retreat_name}</td>
+                          <td className="py-4 px-6 border-b">{item.email}</td>
+                          <td className="py-4 px-6 border-b">{item.phone || '-'}</td>
+                          <td className="py-4 px-6 border-b">
                             {new Date(item.created_at).toLocaleString()}
                           </td>
-                          <td className="py-2 px-4 border-b">
+                          <td className="py-4 px-6 border-b">
                             <button
                               onClick={() => handleContactDelete(item.id)}
-                              className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+                              className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-all duration-200"
                             >
                               Delete
                             </button>
@@ -294,91 +356,98 @@ const AdminDashboard = () => {
       )}
 
       {activeTab === 'workshop_registrations' && (
-        <div>
-          <h2 className="text-xl font-semibold mb-4">Workshop Registrations</h2>
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <h2 className="text-2xl font-semibold text-gray-700 mb-4">Workshop Registrations</h2>
           {loading.workshop_registrations ? (
-            <div className="text-center p-4">Loading...</div>
+            <div className="text-center p-6 text-gray-500">
+              <svg className="animate-spin h-8 w-8 mx-auto text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8h8a8 8 0 01-16 0z"></path>
+              </svg>
+              Loading...
+            </div>
           ) : error.workshop_registrations ? (
-            <div className="text-center p-4 text-red-500">Error: {error.workshop_registrations}</div>
+            <div className="text-center p-6 text-red-500 font-medium">Error: {error.workshop_registrations}</div>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 mb-4">
-                <input
-                  type="text"
-                  name="workshop_name"
-                  placeholder="Filter by Workshop Name"
-                  value={workshopFilters.workshop_name}
-                  onChange={handleWorkshopFilterChange}
-                  className="border p-2 rounded w-full"
-                />
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Filter by Name"
-                  value={workshopFilters.name}
-                  onChange={handleWorkshopFilterChange}
-                  className="border p-2 rounded w-full"
-                />
-                <input
-                  type="text"
-                  name="email"
-                  placeholder="Filter by Email"
-                  value={workshopFilters.email}
-                  onChange={handleWorkshopFilterChange}
-                  className="border p-2 rounded w-full"
-                />
-                <input
-                  type="text"
-                  name="phone"
-                  placeholder="Filter by Phone"
-                  value={workshopFilters.phone}
-                  onChange={handleWorkshopFilterChange}
-                  className="border p-2 rounded w-full"
-                />
-                <input
-                  type="text"
-                  name="created_at"
-                  placeholder="Filter by Date (YYYY-MM-DD)"
-                  value={workshopFilters.created_at}
-                  onChange={handleWorkshopFilterChange}
-                  className="border p-2 rounded w-full"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+                {[
+                  { name: 'workshop_name', placeholder: 'Filter by Workshop Name' },
+                  { name: 'name', placeholder: 'Filter by Name' },
+                  { name: 'email', placeholder: 'Filter by Email' },
+                  { name: 'phone', placeholder: 'Filter by Phone' },
+                  { name: 'created_at', placeholder: 'Filter by Created Date (YYYY-MM-DD)' },
+                  { name: 'wellness_program', placeholder: 'Filter by Wellness Program' },
+                  { name: 'accommodation', placeholder: 'Filter by Accommodation' },
+                  { name: 'date', placeholder: 'Filter by Date (YYYY-MM-DD)' },
+                  { name: 'country', placeholder: 'Filter by Country' },
+                  { name: 'destination', placeholder: 'Filter by Destination' },
+                  { name: 'number_of_persons', placeholder: 'Filter by Number of Persons' },
+                  { name: 'payment_status', placeholder: 'Filter by Payment Status' },
+                  { name: 'amount', placeholder: 'Filter by Amount' },
+                ].map((filter) => (
+                  <input
+                    key={filter.name}
+                    type="text"
+                    name={filter.name}
+                    placeholder={filter.placeholder}
+                    value={workshopFilters[filter.name]}
+                    onChange={handleWorkshopFilterChange}
+                    className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                  />
+                ))}
               </div>
               <div className="overflow-x-auto">
-                <table className="min-w-full bg-white border border-gray-300">
+                <table className="min-w-full bg-white border border-gray-200 rounded-lg">
                   <thead>
-                    <tr className="bg-gray-100">
-                      <th className="py-2 px-4 border-b text-left">ID</th>
-                      <th className="py-2 px-4 border-b text-left">Workshop Name</th>
-                      <th className="py-2 px-4 border-b text-left">Name</th>
-                      <th className="py-2 px-4 border-b text-left">Email</th>
-                      <th className="py-2 px-4 border-b text-left">Phone</th>
-                      <th className="py-2 px-4 border-b text-left">Created At</th>
-                      <th className="py-2 px-4 border-b text-left">Actions</th>
+                    <tr className="bg-gray-100 text-gray-600 text-sm uppercase tracking-wider">
+                      <th className="py-3 px-6 text-left">ID</th>
+                      <th className="py-3 px-6 text-left">Workshop Name</th>
+                      <th className="py-3 px-6 text-left">Name</th>
+                      <th className="py-3 px-6 text-left">Email</th>
+                      <th className="py-3 px-6 text-left">Phone</th>
+                      <th className="py-3 px-6 text-left">Wellness Program</th>
+                      <th className="py-3 px-6 text-left">Accommodation</th>
+                      <th className="py-3 px-6 text-left">Date</th>
+                      <th className="py-3 px-6 text-left">Country</th>
+                      <th className="py-3 px-6 text-left">Destination</th>
+                      <th className="py-3 px-6 text-left">Persons</th>
+                      <th className="py-3 px-6 text-left">Payment Status</th>
+                      <th className="py-3 px-6 text-left">Amount</th>
+                      <th className="py-3 px-6 text-left">Created At</th>
+                      <th className="py-3 px-6 text-left">Actions</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="text-gray-700">
                     {filteredWorkshopRegistrations.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-2 px-4 text-center">
+                        <td colSpan={15} className="py-4 px-6 text-center text-gray-500">
                           No data found
                         </td>
                       </tr>
                     ) : (
                       filteredWorkshopRegistrations.map((item) => (
-                        <tr key={item.id} className="hover:bg-gray-50">
-                          <td className="py-2 px-4 border-b">{item.id}</td>
-                          <td className="py-2 px-4 border-b">{item.workshop_name}</td>
-                          <td className="py-2 px-4 border-b">{item.name}</td>
-                          <td className="py-2 px-4 border-b">{item.email}</td>
-                          <td className="py-2 px-4 border-b">{item.phone || '-'}</td>
-                          <td className="py-2 px-4 border-b">
+                        <tr key={item.id} className="hover:bg-gray-50 transition-all duration-200">
+                          <td className="py-4 px-6 border-b">{item.id}</td>
+                          <td className="py-4 px-6 border-b">{item.workshop_name}</td>
+                          <td className="py-4 px-6 border-b">{item.name}</td>
+                          <td className="py-4 px-6 border-b">{item.email}</td>
+                          <td className="py-4 px-6 border-b">{item.phone || '-'}</td>
+                          <td className="py-4 px-6 border-b">{item.wellness_program || '-'}</td>
+                          <td className="py-4 px-6 border-b">{item.accommodation || '-'}</td>
+                          <td className="py-4 px-6 border-b">{item.date ? new Date(item.date).toLocaleDateString() : '-'}</td>
+                          <td className="py-4 px-6 border-b">{item.country || '-'}</td>
+                          <td className="py-4 px-6 border-b">{item.destination || '-'}</td>
+                          <td className="py-4 px-6 border-b">{item.number_of_persons || '-'}</td>
+                          <td className="py-4 px-6 border-b">{item.payment_status || '-'}</td>
+                          <td className="py-4 px-6 border-b">{item.amount ? `$${item.amount.toFixed(2)}` : '-'}</td>
+                          <td className="py-4 px-6 border-b">
                             {new Date(item.created_at).toLocaleString()}
                           </td>
-                          <td className="py-2 px-4 border-b">
+                          <td className="py-4 px-6 border-b">
                             <button
                               onClick={() => handleWorkshopDelete(item.id)}
-                              className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+                              className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-all duration-200"
                             >
                               Delete
                             </button>
