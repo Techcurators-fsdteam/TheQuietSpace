@@ -9,6 +9,8 @@ import AdminInquiries from "@/app/components/AdminInquiries";
 import Dashboardnew from "@/app/components/admindashboard";
 import ParticipantsList from "@/app/components/participants";
 import InstructorsList from "@/app/components/InstructorsList";
+import AdminManagement from "@/app/components/yoga-training-programs";
+import Formhandle from "@/app/components/memeberships-yogatraining-forms";
 import { 
   LayoutDashboard, 
   Calendar, 
@@ -74,7 +76,10 @@ const menuItems = [
   { name: "Participants", icon: Users, key: "Participants" },
   { name: "Instructors", icon: UserCheck, key: "Instructors" },
   { name: "Content", icon: FileText, key: "Content" },
-  { name: "Inquiries", icon: MessageSquare, key: "Inquiries" }
+  { name: "Inquiries", icon: MessageSquare, key: "Inquiries" },
+   { name: "yoga-training", icon: FileText, key: "yoga-training" },
+      { name: "Forms-Data", icon: Users, key: "Forms-Data" }
+
 ];
 
 const Sidebar = ({ activeComponent, setActiveComponent, isOpen, setIsOpen, user }) => {
@@ -216,8 +221,10 @@ export default function AdminDashboard() {
         return <BlogsManagement/>;
       case "Inquiries":
         return <AdminInquiries/>;
-      case "Settings":
-        return <PlaceholderComponent title="Settings" />;
+        case "yoga-training":
+        return <AdminManagement/>;
+      case "Forms-Data":
+        return <Formhandle />;
       default:
         return <DashboardComponent user={user} />;
     }

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -33,6 +34,7 @@ const highlights = [
 
 const AboutSections = () => {
   const [workshops, setWorkshops] = useState([]);
+  const [trainingPrograms, setTrainingPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [popularWorkshops, setPopularWorkshops] = useState([]);
@@ -46,9 +48,12 @@ const AboutSections = () => {
   const [testimonials, setTestimonials] = useState([]);
   const [loadingTestimonials, setLoadingTestimonials] = useState(true);
 
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
   useEffect(() => {
     fetchWorkshops();
     fetchPopularWorkshops();
+    fetchTrainingPrograms();
   }, []);
 
   useEffect(() => {
@@ -70,7 +75,7 @@ const AboutSections = () => {
     const { data, error } = await supabase
       .from("workshops")
       .select("*")
-      .order("event_date", { ascending: true }); // upcoming first
+      .order("event_date", { ascending: true });
     if (error) {
       setError(error.message);
     } else {
@@ -79,7 +84,20 @@ const AboutSections = () => {
     setLoading(false);
   };
 
-  // Fetch popular workshops (example: filter by a 'popular' boolean column, or by attendance)
+  const fetchTrainingPrograms = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("training_programs")
+      .select("*")
+      .order("created_at", { ascending: true });
+    if (error) {
+      setError(error.message);
+    } else {
+      setTrainingPrograms(data);
+    }
+    setLoading(false);
+  };
+
   const fetchPopularWorkshops = async () => {
     setLoadingPopular(true);
     const { data, error } = await supabase
@@ -89,7 +107,6 @@ const AboutSections = () => {
     if (error) {
       setErrorPopular(error.message);
     } else {
-      // Pick 3 random workshops if available
       let randomWorkshops = [];
       if (data && data.length > 0) {
         randomWorkshops = [...data].sort(() => 0.5 - Math.random()).slice(0, 3);
@@ -139,10 +156,13 @@ const AboutSections = () => {
     setFormLoading(false);
   };
 
+  const getImageUrl = (imagePath) => {
+    if (!imagePath) return '/Frame 4292.png'; // Fallback image
+    return `${supabaseUrl}/storage/v1/object/public/${imagePath}`;
+  };
+
   if (loading) return <div className="text-center py-10 text-gray-600">Loading...</div>;
   if (error) return <div className="text-center py-10 text-red-500">{error}</div>;
-  if (workshops.length === 0)
-    return <div className="text-center py-10 text-gray-500">No upcoming workshops</div>;
 
   return (
     <div className="w-full">
@@ -156,10 +176,6 @@ const AboutSections = () => {
             }}
           />
         </div>
-        {/* Optional future hero content container */}
-        {/* <div className="relative z-10 flex h-full items-center justify-center px-4 text-white">
-          <h1 className="text-3xl sm:text-4xl font-semibold">Workshops</h1>
-        </div> */}
       </section>
 
       {/* Key Highlights Section */}
@@ -190,46 +206,62 @@ const AboutSections = () => {
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-3xl font-semibold text-center flex-1">Training Programs</h2>
           </div>
-          {workshops.length > 0 && (
+          {trainingPrograms.length > 0 ? (
             <div className="flex flex-row flex-nowrap gap-6 md:gap-10 py-4 px-1 md:px-8 justify-center">
-              <div
-                className="bg-white rounded-2xl shadow-lg border border-gray-100 flex flex-col md:flex-row items-stretch w-[85vw] sm:w-[80vw] md:w-[640px] flex-shrink-0 hover:scale-[1.02] transition-transform duration-300 snap-start"
-              >
-                {/* Image Section */}
-                <div className="w-full md:w-2/5 flex items-center justify-center p-2 md:p-3">
-                  <Image
-                    src="/Frame 4292.png"
-                    alt="Yin Yoga Teacher Training"
-                    width={400}
-                    height={250}
-                    className="rounded-xl object-cover w-full h-44 md:h-full md:min-h-[240px] max-h-[300px]"
-                    unoptimized={true}
-                  />
-                </div>
-                {/* Details Section */}
-                <div className="flex-1 flex flex-col justify-between px-4 py-2 md:py-5 md:px-6">
-                  <div>
-                    <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-1 md:mb-2 line-clamp-2">Yin Yoga Teacher Training</h3>
-                    <div className="text-gray-700 text-sm md:text-base mb-2">
-                      <span className="block"><span className="font-medium">Details:</span> 50 Hours | Yoga Alliance Certified</span>
-                      <span className="block"><span className="font-medium">Location:</span> Mauritius</span>
-                    </div>
-                    <p className="text-gray-600 text-sm md:text-base line-clamp-2 md:line-clamp-3">Discover the transformative practice of Yin Yoga on the serene island of Mauritius with The Quiet Space.</p>
+              {trainingPrograms.map((program) => (
+                <div
+                  key={program.id}
+                  className="bg-white rounded-2xl shadow-lg border border-gray-100 flex flex-col md:flex-row items-stretch w-[85vw] sm:w-[80vw] md:w-[640px] flex-shrink-0 hover:scale-[1.02] transition-transform duration-300 snap-start"
+                >
+                  {/* Image Section */}
+                  <div className="w-full md:w-2/5 flex items-center justify-center p-2 md:p-3">
+                    <Image
+                      src={getImageUrl(program.image_url)}
+                      alt={program.title}
+                      width={400}
+                      height={250}
+                      className="rounded-xl object-cover w-full h-44 md:h-full md:min-h-[240px] max-h-[300px]"
+                      unoptimized={true}
+                      onError={(e) => (e.target.src = '/Frame 4292.png')}
+                    />
                   </div>
-                  {/* Button can be customized or removed if not needed */}
-                  <button 
-                    className="w-full border border-gray-400 text-gray-900 py-2 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200"
-                    onClick={() => window.location.href = "/yoga-teacher-training/details"}
-                  >
-                    View Details
-                  </button>
+                  {/* Details Section */}
+                  <div className="flex-1 flex flex-col justify-between px-4 py-2 md:py-5 md:px-6">
+                    <div>
+                      <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-1 md:mb-2 line-clamp-2">
+                        {program.title}
+                      </h3>
+                      <div className="text-gray-700 text-sm md:text-base mb-2">
+                        <span className="block">
+                          <span className="font-medium">Details:</span>{' '}
+                          {program.duration && program.certification
+                            ? `${program.duration} | ${program.certification}`
+                            : program.duration || program.certification || 'Details TBD'}
+                        </span>
+                        <span className="block">
+                          <span className="font-medium">Location:</span>{' '}
+                          {program.location || 'Location TBD'}
+                        </span>
+                      </div>
+                      <p className="text-gray-600 text-sm md:text-base line-clamp-2 md:line-clamp-3">
+                        {program.description || 'No description available.'}
+                      </p>
+                    </div>
+                    <button
+                      className="w-full border border-gray-400 text-gray-900 py-2 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200"
+                      onClick={() => window.location.href = `/yoga-teacher-training/${program.id}`}
+                    >
+                      View Details
+                    </button>
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
+          ) : (
+            <div className="text-center py-10 text-gray-500">No upcoming training programs</div>
           )}
         </div>
       </section>
-
 
       {/* Registration Modal */}
       {isModalOpen && (
@@ -343,14 +375,7 @@ const AboutSections = () => {
           <h3 className="mt-10 text-2xl font-semibold">Ready to Begin?</h3>
           <p className="text-lg text-gray-700 mt-4">Invest in your health, your peace, and your spirit.</p>
           <p className="text-lg text-gray-700 mt-2 mb-6">Click below to sign up and step onto the mat with us.</p>
-          <div className="flex justify-center">
-            <a
-              href="#featured-articles"
-              className="inline-flex items-center bg-[#c1a050] text-white px-6 py-3 rounded-lg hover:bg-[#a88d42] font-medium"
-            >
-              Sign Up Now
-            </a>
-          </div>
+          
         </div>
       </section>
     </div>

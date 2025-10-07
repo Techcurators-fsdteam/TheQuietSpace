@@ -1,3 +1,4 @@
+
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
@@ -18,12 +19,10 @@ const WorkshopDetails = () => {
   const [showForm, setShowForm] = useState(false);
   const [newRating, setNewRating] = useState(5);
   const [newReview, setNewReview] = useState('');
-  const [user, setUser] = useState(null);
   const [filterRating, setFilterRating] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [reviews, setReviews] = useState([]);
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
   const [formError, setFormError] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [name, setName] = useState('');
@@ -64,9 +63,6 @@ const WorkshopDetails = () => {
     const fetchWorkshop = async () => {
       setLoading(true);
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        setUser(user);
-
         const { data, error } = await supabase
           .from('workshops')
           .select('*')
@@ -74,11 +70,11 @@ const WorkshopDetails = () => {
           .single();
         
         if (error) {
+          console.error('Supabase fetch workshop error:', { message: error.message, code: error.code, details: error.details, hint: error.hint });
           setError(error.message || 'Failed to fetch workshop details');
         } else if (!data) {
           setError('Workshop not found');
         } else {
-          // Process gallery images if they exist
           let gallery = [];
           if (Array.isArray(data.gallery_images)) {
             gallery = data.gallery_images;
@@ -91,7 +87,6 @@ const WorkshopDetails = () => {
           }
           gallery = gallery.filter((url) => typeof url === 'string' && url.startsWith('http'));
 
-          // Process teachers if they exist
           let teachers = [];
           if (Array.isArray(data.teachers)) {
             teachers = data.teachers.map(teacher => ({
@@ -100,7 +95,6 @@ const WorkshopDetails = () => {
             }));
           }
 
-          // Process FAQs if they exist
           let faqs = [];
           if (Array.isArray(data.faqs)) {
             faqs = data.faqs.map(cat => ({
@@ -120,8 +114,8 @@ const WorkshopDetails = () => {
 
         await fetchReviews();
       } catch (error) {
-        console.error('Error fetching data:', error);
-        setError(error.message);
+        console.error('Error fetching data:', { message: error.message, stack: error.stack });
+        setError(error.message || 'Failed to fetch workshop data');
       } finally {
         setLoading(false);
       }
@@ -134,16 +128,18 @@ const WorkshopDetails = () => {
           .select('id, user_name, rating, review, created_at')
           .eq('workshop_id', id)
           .order('created_at', { ascending: false });
-        if (error) throw error;
+        if (error) {
+          console.error('Supabase fetch reviews error:', { message: error.message, code: error.code, details: error.details, hint: error.hint });
+          throw error;
+        }
         setReviews(data || []);
       } catch (error) {
-        console.error('Error fetching reviews:', error);
+        console.error('Error fetching reviews:', { message: error.message, stack: error.stack });
       }
     };
 
     if (id) fetchWorkshop();
 
-    // Set white background for this page only
     document.body.dataset.page = 'white';
     document.body.style.background = '#ffffff';
     return () => {
@@ -153,7 +149,16 @@ const WorkshopDetails = () => {
   }, [id]);
 
   const openModal = () => {
-    setFormData({ name: '', email: '', phone: '' });
+    setName('');
+    setEmail('');
+    setPhone('');
+    setWellnessProgram('');
+    setAccommodation('');
+    setDate('');
+    setCountry('');
+    setDestination('');
+    setNumPersons('');
+    setAgreed(false);
     setFormError(null);
     setShowBookingForm(true);
   };
@@ -162,127 +167,183 @@ const WorkshopDetails = () => {
     setShowBookingForm(false);
   };
 
-  const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.name || !formData.email) {
-      setFormError('Name and Email are required.');
-      return;
-    }
-    setFormLoading(true);
-    const { error } = await supabase
-      .from('workshop_registrations')
-      .insert({
-        workshop_id: workshop.id,
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone || null,
-      });
-    if (error) {
-      setFormError(error.message || 'Failed to register. Please try again.');
-    } else {
-      alert('Registration successful!');
-      closeModal();
-    }
-    setFormLoading(false);
-  };
-
-  const handleSubmitReview = async () => {
-    if (!user) {
-      alert('Please sign in to submit a review.');
-      return;
-    }
-    if (!newReview) {
-      alert('Please provide a review.');
-      return;
-    }
-    try {
-      const { data, error } = await supabase
-        .from('reviews')
-        .insert({
-          workshop_id: id,
-          user_id: user.id,
-          user_name: user.user_metadata?.name || user.email.split('@')[0],
-          rating: newRating,
-          review: newReview,
-        })
-        .select('id, user_name, rating, review, created_at')
-        .single();
-      if (error) throw error;
-      setReviews([data, ...reviews]);
-      setShowForm(false);
-      setNewRating(5);
-      setNewReview('');
-    } catch (error) {
-      console.error('Error submitting review:', error);
-      alert('Failed to submit review. Please try again.');
-    }
-  };
-
-  const toggleFaq = (categoryIndex, faqIndex) => {
-    setExpandedFaqs((prev) => ({
-      ...prev,
-      [`${categoryIndex}-${faqIndex}`]: !prev[`${categoryIndex}-${faqIndex}`],
-    }));
-  };
-
   const handleBookAndPay = async () => {
     if (!name || !email || !phone || !wellnessProgram || !accommodation || !date || !country || !destination || !numPersons || !agreed) {
-      alert('Please fill all fields and agree to the terms.');
+      setFormError('Please fill all fields and agree to the terms.');
+      console.error('Validation failed:', { name, email, phone, wellnessProgram, accommodation, date, country, destination, numPersons, agreed });
       return;
     }
 
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setFormError('Please enter a valid email address.');
+      console.error('Invalid email:', email);
+      return;
+    }
+
+    // Validate phone format
+    const phoneRegex = /^\+?\d{10,15}$/;
+    if (!phoneRegex.test(phone)) {
+      setFormError('Please enter a valid phone number (10-15 digits).');
+      console.error('Invalid phone:', phone);
+      return;
+    }
+
+    // Validate date format
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRegex.test(date)) {
+      setFormError('Please enter a valid date (YYYY-MM-DD).');
+      console.error('Invalid date:', date);
+      return;
+    }
+
+    setFormLoading(true);
     try {
-      const price = workshop.price || 500; // Default workshop price
+      const price = workshop.price || 500;
+      const totalAmount = price * parseInt(numPersons) * 100; // Convert to paise for Razorpay
 
-      const { data: booking, error: bookingError } = await supabase
-        .from('workshop_registrations')
-        .insert({
-          workshop_id: id,
-          user_name: name,
-          email,
-          phone,
-          payment_status: 'pending',
-          amount: price,
-          wellness_program: wellnessProgram,
-          accommodation,
-          date,
-          country,
-          destination,
-          number_of_persons: numPersons,
-        })
-        .select()
-        .single();
+      // Generate a short, unique receipt (max 40 characters)
+      const shortId = id.split('-')[0]; // First 8 characters of UUID
+      const timestamp = Date.now().toString().slice(-6); // Last 6 digits of timestamp
+      const receipt = `ws_${shortId}_${timestamp}`; // e.g., ws_12345678_123456
 
-      if (bookingError) throw bookingError;
+      // Create Razorpay order
+      console.log('Creating Razorpay order with:', { amount: totalAmount, currency: 'INR', receipt });
+      const response = await fetch('/api/create-razorpay-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: totalAmount,
+          currency: 'INR',
+          receipt,
+        }),
+      });
 
-      // For workshops, we'll just mark as completed without payment gateway
-      // You can integrate payment gateway later if needed
-      const { error: updateError } = await supabase
-        .from('workshop_registrations')
-        .update({ payment_status: 'completed' })
-        .eq('id', booking.id);
+      const order = await response.json();
+      console.log('Razorpay order response:', order);
+      if (response.status !== 200) {
+        throw new Error(order.error || `Failed to create payment order: ${response.statusText}`);
+      }
 
-      if (updateError) throw updateError;
+      // Load Razorpay script dynamically
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      document.body.appendChild(script);
 
-      alert('Registration successful!');
-      setShowBookingForm(false);
-      setName('');
-      setEmail('');
-      setPhone('');
-      setWellnessProgram('');
-      setAccommodation('');
-      setDate('');
-      setCountry('');
-      setDestination('');
-      setNumPersons('');
-      setAgreed(false);
+      script.onload = () => {
+        console.log('Razorpay script loaded successfully');
+        const options = {
+          key: 'rzp_test_cxGOOUFzSyzr48', // Razorpay Test Key ID
+          amount: order.amount,
+          currency: order.currency,
+          name: 'The Quiet Space',
+          description: `Registration for ${workshop.name}`,
+          order_id: order.id,
+          handler: async function (response) {
+            console.log('Payment successful:', response);
+            try {
+              // Prepare registration data matching the table schema
+              const registrationData = {
+                workshop_id: id,
+                name,
+                email,
+                phone,
+                payment_status: 'completed',
+                amount: totalAmount / 100, // Convert back to INR
+                wellness_program: wellnessProgram,
+                accommodation,
+                date,
+                country,
+                destination,
+                number_of_persons: parseInt(numPersons),
+              };
+              console.log('Saving registration to Supabase:', registrationData);
+
+              // Insert into Supabase
+              const { data, error: bookingError } = await supabase
+                .from('workshop_registrations')
+                .insert([registrationData])
+                .select()
+                .single();
+
+              if (bookingError) {
+                console.error('Supabase insert error:', {
+                  message: bookingError.message,
+                  code: bookingError.code,
+                  details: bookingError.details,
+                  hint: bookingError.hint,
+                });
+                throw new Error(`Supabase insert failed: ${bookingError.message || 'Unknown error'}`);
+              }
+
+              console.log('Supabase insert successful:', data);
+              alert('Registration and payment successful!');
+              setShowBookingForm(false);
+              setName('');
+              setEmail('');
+              setPhone('');
+              setWellnessProgram('');
+              setAccommodation('');
+              setDate('');
+              setCountry('');
+              setDestination('');
+              setNumPersons('');
+              setAgreed(false);
+            } catch (error) {
+              console.error('Registration error:', {
+                message: error.message,
+                stack: error.stack,
+                code: error.code,
+                details: error.details,
+                hint: error.hint,
+              });
+              setFormError(`Failed to save registration: ${error.message || 'Unknown error'}. Please contact support.`);
+            }
+          },
+          prefill: {
+            name,
+            email,
+            contact: phone,
+          },
+          theme: {
+            color: '#c8a961',
+          },
+        };
+
+        console.log('Opening Razorpay modal with options:', options);
+        const rzp = new window.Razorpay(options);
+        rzp.on('payment.failed', function (response) {
+          console.error('Payment failed:', {
+            code: response.error.code,
+            description: response.error.description,
+            source: response.error.source,
+            step: response.error.step,
+            reason: response.error.reason,
+            metadata: response.error.metadata,
+          });
+          setFormError(`Payment failed: ${response.error.description}`);
+          setFormLoading(false);
+        });
+        rzp.open();
+      };
+
+      script.onerror = () => {
+        console.error('Failed to load Razorpay script');
+        setFormError('Failed to load payment gateway. Please check your internet connection and try again.');
+        setFormLoading(false);
+      };
     } catch (error) {
-      console.error('Registration error:', error);
-      alert('Failed to complete registration.');
+      console.error('Registration error:', {
+        message: error.message,
+        stack: error.stack,
+        code: error.code,
+        details: error.details,
+        hint: error.hint,
+      });
+      setFormError(error.message || 'Failed to complete registration. Please try again.');
+      setFormLoading(false);
     }
   };
 
@@ -328,14 +389,6 @@ const WorkshopDetails = () => {
     setCurrentImageIndex((prev) => (prev === 0 ? allImages.length - 1 : prev - 1));
   const handleNextImage = () =>
     setCurrentImageIndex((prev) => (prev === allImages.length - 1 ? 0 : prev + 1));
-
-  const includedItems = [
-    { iconFile: 'images 2.png', label: 'Yoga Practice' },
-    { iconFile: 'download 4.png', label: 'Refreshments' },
-    { iconFile: 'triangle-sacred-icon-in-line-art-vector 1.png', label: 'Sacred Space' },
-    { iconFile: 'download 2.png', label: 'Materials' },
-    { iconFile: 'download 3.png', label: 'Guidance' }
-  ];
 
   const scheduleItems = workshop.schedule
     ? typeof workshop.schedule === 'string'
@@ -454,8 +507,6 @@ const WorkshopDetails = () => {
                     <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 mb-2">{workshop.name}</h1>
                     {workshop.type && <p className="text-lg text-yellow-600 font-medium mb-4">{workshop.type}</p>}
                   </div>
-                  
-
                   <div>
                     <div className="text-gray-600 text-sm leading-relaxed">
                       {workshop.description
@@ -465,7 +516,7 @@ const WorkshopDetails = () => {
                         : <p>No description available.</p>}
                     </div>
                   </div>
-                                    <div className="space-y-4">
+                  <div className="space-y-4">
                     <div className="flex items-start gap-2">
                       <div>
                         <p className="text-sm font-medium text-gray-700">Date & Time</p>
@@ -487,9 +538,6 @@ const WorkshopDetails = () => {
                       </div>
                     </div>
                   </div>
-
-
-
                   {scheduleItems.length > 0 && (
                     <div>
                       <h2 className="text-lg font-semibold text-gray-900 mb-2 sm:mb-3">Schedule</h2>
@@ -500,7 +548,6 @@ const WorkshopDetails = () => {
                       </div>
                     </div>
                   )}
-
                   <div className="pt-2">
                     <button
                       onClick={openModal}
@@ -513,32 +560,28 @@ const WorkshopDetails = () => {
               </div>
             </div>
           </div>
-   <div className="bg-[#faf8f5] md:mt-22 mt-12 rounded-xl py-6 px-4">
-      <div className="max-w-6xl mx-auto">
-        {workshop.highlights?.length > 0 && (
-          <div>
-            <h4 className="text-3xl font-semibold text-center text-gray-900 mb-6">
-              Workshop Highlights
-            </h4>
-            
-            <div className="w-full h-px bg-gray-300 mb-12"></div>
-            
-            <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {workshop.highlights.map((highlight, index) => (
-                <li 
-                  key={index} 
-                  className="bg-white rounded-xl p-6 shadow-sm flex items-start gap-3"
-                >
-                  <span className="text-gray-600 leading-relaxed">{highlight}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="bg-[#faf8f5] md:mt-22 mt-12 rounded-xl py-6 px-4">
+            <div className="max-w-6xl mx-auto">
+              {workshop.highlights?.length > 0 && (
+                <div>
+                  <h4 className="text-3xl font-semibold text-center text-gray-900 mb-6">
+                    Workshop Highlights
+                  </h4>
+                  <div className="w-full h-px bg-gray-300 mb-12"></div>
+                  <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {workshop.highlights.map((highlight, index) => (
+                      <li 
+                        key={index} 
+                        className="bg-white rounded-xl p-6 shadow-sm flex items-start gap-3"
+                      >
+                        <span className="text-gray-600 leading-relaxed">{highlight}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
-    </div>
-
-          {/* Why Join Section */}
           <section className="max-w-screen-xl mx-auto mt-8 px-4 sm:px-6">
             <div className="relative bg-white rounded-xl overflow-hidden">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center py-8 px-4 sm:px-8">
@@ -566,8 +609,6 @@ const WorkshopDetails = () => {
               </div>
             </div>
           </section>
-
-          {/* What's Included/Not Included Section */}
           {(workshop.included || workshop.not_included) && (
             <section className="w-full py-10 bg-white">
               <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 px-4 sm:px-8">
@@ -598,8 +639,6 @@ const WorkshopDetails = () => {
               </div>
             </section>
           )}
-
-          {/* Why Choose Section */}
           {workshop.why_choose && (
             <section className="max-w-screen-xl mx-auto mt-4 px-4 sm:px-6">
               <div className="bg-white p-6 sm:p-8">
@@ -614,8 +653,6 @@ const WorkshopDetails = () => {
               </div>
             </section>
           )}
-
-          {/* Tabbed Content Section */}
           <div className="mt-6 sm:mt-8 border-t border-gray-200 pt-4 sm:pt-6">
             <div className="flex flex-row flex-nowrap border-b border-gray-200 mb-4 sm:mb-6 gap-2 sm:gap-4 overflow-x-auto">
               <button
@@ -649,7 +686,6 @@ const WorkshopDetails = () => {
                 FAQs
               </button>
             </div>
-
             <div className="space-y-4 sm:space-y-6 flex flex-col self-stretch h-full overflow-y-auto pr-2">
               {activeTab === 'teachers' && (
                 <div className="space-y-4">
@@ -686,7 +722,6 @@ const WorkshopDetails = () => {
                   )}
                 </div>
               )}
-
               {activeTab === 'reviews' && (
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-center justify-between mb-2 gap-2">
@@ -708,7 +743,6 @@ const WorkshopDetails = () => {
                       </button>
                     </div>
                   </div>
-
                   {showFilters && (
                     <div className="mb-4 p-4 bg-white border border-gray-200 rounded-xl shadow-sm flex flex-col gap-4">
                       <label className="font-semibold text-gray-700">Filter by rating:</label>
@@ -724,23 +758,15 @@ const WorkshopDetails = () => {
                       </select>
                     </div>
                   )}
-
                   {showForm && (
                     <div className="bg-gray-50 p-4 sm:p-6 rounded-xl border border-gray-200 space-y-3 sm:space-y-4">
-                      {user ? (
-                        <p className="text-gray-600 text-sm sm:text-base">
-                          Reviewing as {user.user_metadata?.name || user.email.split('@')[0]}
-                        </p>
-                      ) : (
-                        <p className="text-gray-600 text-sm sm:text-base">
-                          Please <a href="/auth" className="text-yellow-600 hover:underline">sign in</a> to submit a review.
-                        </p>
-                      )}
+                      <p className="text-gray-600 text-sm sm:text-base">
+                        Reviews are submitted anonymously for non-logged-in users.
+                      </p>
                       <select
                         value={newRating}
                         onChange={(e) => setNewRating(Number(e.target.value))}
                         className="w-full border border-gray-300 rounded-lg p-2 sm:p-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-yellow-400"
-                        disabled={!user}
                       >
                         <option value={1}>1 Star</option>
                         <option value={2}>2 Stars</option>
@@ -753,18 +779,15 @@ const WorkshopDetails = () => {
                         onChange={(e) => setNewReview(e.target.value)}
                         placeholder="Your Review"
                         className="w-full border border-gray-300 rounded-lg p-2 sm:p-3 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-yellow-400 h-24 sm:h-32"
-                        disabled={!user}
                       />
                       <button
                         onClick={handleSubmitReview}
-                        disabled={!user}
-                        className="w-full bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-white py-2 sm:py-3 px-4 sm:px-6 rounded-xl text-sm sm:text-base font-semibold shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all disabled:opacity-50"
+                        className="w-full bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-white py-2 sm:py-3 px-4 sm:px-6 rounded-xl text-sm sm:text-base font-semibold shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all"
                       >
                         Submit Review
                       </button>
                     </div>
                   )}
-
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
                     {reviews.length > 0 ? (
                       reviews
@@ -783,7 +806,6 @@ const WorkshopDetails = () => {
                                 ))}
                               </div>
                               <span className="font-semibold text-gray-900 ml-2">{rev.user_name}</span>
-                              <span className="ml-1 text-green-600 text-lg" title="Verified">●</span>
                               <span className="ml-auto text-gray-400 cursor-pointer" title="More options">…</span>
                             </div>
                             <div className="text-gray-700 text-base mb-2">{rev.review}</div>
@@ -800,7 +822,6 @@ const WorkshopDetails = () => {
                   </div>
                 </div>
               )}
-
               {activeTab === 'details' && (
                 <div className="space-y-6">
                   {workshop.faqs && workshop.faqs.length > 0 ? (
@@ -854,226 +875,268 @@ const WorkshopDetails = () => {
               )}
             </div>
           </div>
-                <section className="max-w-screen-xl rounded-lg mb-6 bg-[#faf8f5] mx-auto mt-8 px-4 sm:px-6">
-        <div className="p-6 sm:p-8">
-          <h3 className="text-2xl sm:text-3xl font-semibold text-gray-900 mb-4 text-center">Cancellation Policy</h3>
-
-          <p className="text-gray-700 text-sm sm:text-base mb-4">
-            At <strong>The Quiet Space</strong>, every retreat is prepared with great care and love. Because our retreat spaces are extremely limited, each booking is significant. For this reason, we follow a <strong>non-refundable policy</strong> on all reservations.
-          </p>
-
-          <p className="text-gray-700 text-sm sm:text-base mb-6">
-            We kindly ask you to confirm your plans before securing your place, as once registered, your booking is considered final. This allows us to maintain the quality and exclusivity of the retreat experience for all participants.
-          </p>
-
-          <h4 className="text-lg font-semibold text-gray-900 mb-3">Important Notes</h4>
-          <ol className="list-decimal list-inside text-gray-700 space-y-3 mb-6 text-sm sm:text-base">
-            <li>
-              <strong>All bookings are non-refundable</strong>, regardless of the reason for cancellation.
-              <div className="mt-2 ml-4 space-y-1 text-gray-700">
-                <div>a. <strong>Transfer your booking</strong> to another person (a friend, family member, or colleague).</div>
-                <div>b. <strong>Request a date change</strong> (subject to availability and retreat schedule).</div>
-              </div>
-            </li>
-            <li>
-              In rare cases of <strong>force majeure</strong> (natural disasters, government restrictions, or unforeseen events beyond our control), The Quiet Space reserves the right to reschedule or provide an alternative option.
-            </li>
-          </ol>
-
-          <h4 className="text-lg font-semibold text-gray-900 mb-3">Force Majeure</h4>
-          <ol className="list-decimal list-inside text-gray-700 space-y-2 text-sm sm:text-base">
-            <li>
-              The Quiet Space reserves the right to modify or cancel bookings in the event of unforeseen circumstances or force majeure situations that are beyond our control.
-            </li>
-            <li>
-              In such cases, guests will be notified promptly, and alternative options or a refund will be provided at our discretion.
-            </li>
-          </ol>
-        </div>
-      </section>
-          {/* Final Register Button */}
+          <section className="max-w-screen-xl rounded-lg mb-6 bg-[#faf8f5] mx-auto mt-8 px-4 sm:px-6">
+            <div className="p-6 sm:p-8">
+              <h3 className="text-2xl sm:text-3xl font-semibold text-gray-900 mb-4 text-center">Cancellation Policy</h3>
+              <p className="text-gray-700 text-sm sm:text-base mb-4">
+                At <strong>The Quiet Space</strong>, every retreat is prepared with great care and love. Because our retreat spaces are extremely limited, each booking is significant. For this reason, we follow a <strong>non-refundable policy</strong> on all reservations.
+              </p>
+              <p className="text-gray-700 text-sm sm:text-base mb-6">
+                We kindly ask you to confirm your plans before securing your place, as once registered, your booking is considered final. This allows us to maintain the quality and exclusivity of the retreat experience for all participants.
+              </p>
+              <h4 className="text-lg font-semibold text-gray-900 mb-3">Important Notes</h4>
+              <ol className="list-decimal list-inside text-gray-700 space-y-3 mb-6 text-sm sm:text-base">
+                <li>
+                  <strong>All bookings are non-refundable</strong>, regardless of the reason for cancellation.
+                  <div className="mt-2 ml-4 space-y-1 text-gray-700">
+                    <div>a. <strong>Transfer your booking</strong> to another person (a friend, family member, or colleague).</div>
+                    <div>b. <strong>Request a date change</strong> (subject to availability and retreat schedule).</div>
+                  </div>
+                </li>
+                <li>
+                  In rare cases of <strong>force majeure</strong> (natural disasters, government restrictions, or unforeseen events beyond our control), The Quiet Space reserves the right to reschedule or provide an alternative option.
+                </li>
+              </ol>
+              <h4 className="text-lg font-semibold text-gray-900 mb-3">Force Majeure</h4>
+              <ol className="list-decimal list-inside text-gray-700 space-y-2 text-sm sm:text-base">
+                <li>
+                  The Quiet Space reserves the right to modify or cancel bookings in the event of unforeseen circumstances or force majeure situations that are beyond our control.
+                </li>
+                <li>
+                  In such cases, guests will be notified promptly, and alternative options or a refund will be provided at our discretion.
+                </li>
+              </ol>
+            </div>
+          </section>
           <button
             onClick={openModal}
             className="w-full max-w-screen-xl mb-12 md:mb-22 mx-auto block bg-[#c8a961] hover:bg-[#b88c4e] text-white py-2 sm:py-3 px-4 sm:px-6 rounded-xl text-sm sm:text-base font-semibold shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all"
           >
             Register Now
           </button>
-
-          {/* Registration Modal */}
-      {showBookingForm && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-gray-900/30 backdrop-blur-md">
-          <div className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-2xl space-y-4 sm:space-y-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center">
-              <h3 className="text-xl font-semibold text-gray-900">Register for Workshop</h3>
-              <button
-                onClick={() => setShowBookingForm(false)}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <div className="flex gap-4 mb-4">
-              <label className="flex items-center">
-                <input type="radio" disabled className="mr-2" />
-                Retreat
-              </label>
-              <label className="flex items-center">
-                <input type="radio" checked readOnly className="mr-2" />
-                Workshop
-              </label>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Wellness Program</label>
-                <select
-                  className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
-                  value={wellnessProgram}
-                  onChange={e => setWellnessProgram(e.target.value)}
-                >
-                  <option value="">Select</option>
-                  {wellnessPrograms.map((prog) => (
-                    <option key={prog} value={prog}>{prog}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Destination</label>
-                <select
-                  className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
-                  value={destination}
-                  onChange={e => setDestination(e.target.value)}
-                >
-                  <option value="">Select</option>
-                  {destinations.map((dest) => (
-                    <option key={dest} value={dest}>{dest}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Accommodation Options</label>
-              <div className="flex flex-wrap gap-4">
-                {accommodationOptions.map(opt => (
-                  <label key={opt} className="flex items-center">
-                    <input
-                      type="radio"
-                      name="accommodation"
-                      value={opt}
-                      checked={accommodation === opt}
-                      onChange={e => setAccommodation(e.target.value)}
-                      className="mr-2"
-                    />
-                    {opt}
+          {showBookingForm && (
+            <div className="fixed inset-0 flex items-center justify-center z-50 bg-gray-900/30 backdrop-blur-md">
+              <div className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-2xl space-y-4 sm:space-y-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                {formError && (
+                  <div className="p-3 bg-red-50 text-red-700 rounded-lg text-center font-medium text-sm">
+                    {formError}
+                  </div>
+                )}
+                <div className="flex justify-between items-center">
+                  <h3 className="text-xl font-semibold text-gray-900">Register for Workshop</h3>
+                  <button
+                    onClick={closeModal}
+                    className="text-gray-500 hover:text-gray-700"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="flex gap-4 mb-4">
+                  <label className="flex items-center">
+                    <input type="radio" disabled className="mr-2" />
+                    Retreat
                   </label>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Full Name</label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Number of Persons</label>
-                <select
-                  className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
-                  value={numPersons}
-                  onChange={e => setNumPersons(e.target.value)}
+                  <label className="flex items-center">
+                    <input type="radio" checked readOnly className="mr-2" />
+                    Workshop
+                  </label>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Wellness Program</label>
+                    <select
+                      className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                      value={wellnessProgram}
+                      onChange={e => setWellnessProgram(e.target.value)}
+                    >
+                      <option value="">Select</option>
+                      {wellnessPrograms.map((prog) => (
+                        <option key={prog} value={prog}>{prog}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Destination</label>
+                    <select
+                      className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                      value={destination}
+                      onChange={e => setDestination(e.target.value)}
+                    >
+                      <option value="">Select</option>
+                      {destinations.map((dest) => (
+                        <option key={dest} value={dest}>{dest}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Accommodation Options</label>
+                  <div className="flex flex-wrap gap-4">
+                    {accommodationOptions.map(opt => (
+                      <label key={opt} className="flex items-center">
+                        <input
+                          type="radio"
+                          name="accommodation"
+                          value={opt}
+                          checked={accommodation === opt}
+                          onChange={e => setAccommodation(e.target.value)}
+                          className="mr-2"
+                        />
+                        {opt}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Full Name</label>
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={e => setName(e.target.value)}
+                      className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Number of Persons</label>
+                    <select
+                      className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                      value={numPersons}
+                      onChange={e => setNumPersons(e.target.value)}
+                    >
+                      <option value="">Select</option>
+                      {numberOfPersons.map(n => (
+                        <option key={n} value={n}>{n}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Phone Number</label>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={e => setPhone(e.target.value)}
+                      className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Email</label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Date</label>
+                    <input
+                      type="date"
+                      value={date}
+                      onChange={e => setDate(e.target.value)}
+                      className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Country</label>
+                    <select
+                      className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
+                      value={country}
+                      onChange={e => setCountry(e.target.value)}
+                    >
+                      <option value="">Select</option>
+                      {countries.map(c => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Price</label>
+                  <input
+                    type="text"
+                    value={`₹${(workshop.price || 500) * (numPersons || 1)} per ${numPersons || 1} person${numPersons > 1 ? 's' : ''}`}
+                    className="w-full border border-gray-300 rounded-lg p-2.5 bg-gray-100"
+                    disabled
+                  />
+                </div>
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={e => setAgreed(e.target.checked)}
+                    className="mr-2"
+                  />
+                  <span className="text-sm text-gray-600">I agree to the terms and conditions</span>
+                </div>
+                <p className="text-xs text-gray-500">
+                  Please note that the prices listed are exclusive of applicable taxes (VAT)
+                </p>
+                <button
+                  onClick={handleBookAndPay}
+                  disabled={formLoading}
+                  className={`w-full bg-[#c1a050] hover:bg-[#b88c4e] text-white py-2.5 rounded-lg font-semibold shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all ${formLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                  <option value="">Select</option>
-                  {numberOfPersons.map(n => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Phone Number</label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={e => setPhone(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Email</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Date</label>
-                <input
-                  type="date"
-                  value={date}
-                  onChange={e => setDate(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Country</label>
-                <select
-                  className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
-                  value={country}
-                  onChange={e => setCountry(e.target.value)}
+                  {formLoading ? 'Processing...' : 'Pay and Register'}
+                </button>
+                <button
+                  onClick={closeModal}
+                  disabled={formLoading}
+                  className="w-full bg-gray-200 text-gray-700 py-2.5 rounded-lg font-semibold hover:bg-gray-300 transition-all"
                 >
-                  <option value="">Select</option>
-                  {countries.map(c => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
+                  Cancel
+                </button>
               </div>
             </div>
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Price</label>
-              <input
-                type="text"
-                value={`₹${workshop.price ? workshop.price.toFixed(2) : '500.00'} per person`}
-                className="w-full border border-gray-300 rounded-lg p-2.5 bg-gray-100"
-                disabled
-              />
-            </div>
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={e => setAgreed(e.target.checked)}
-                className="mr-2"
-              />
-              <span className="text-sm text-gray-600">I agree to the terms and conditions</span>
-            </div>
-            <p className="text-xs text-gray-500">
-              Please note that the prices listed are exclusive of applicable taxes (VAT)
-            </p>
-            <button
-              onClick={handleBookAndPay}
-              className="w-full bg-[#c1a050] hover:bg-[#b88c4e] text-white py-2.5 rounded-lg font-semibold shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all"
-            >
-              Complete Registration
-            </button>
-            <button
-              onClick={() => setShowBookingForm(false)}
-              className="w-full bg-gray-200 text-gray-700 py-2.5 rounded-lg font-semibold hover:bg-gray-300 transition-all"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
+          )}
         </div>
       </div>
     </div>
   );
+
+  function toggleFaq(categoryIndex, faqIndex) {
+    setExpandedFaqs((prev) => ({
+      ...prev,
+      [`${categoryIndex}-${faqIndex}`]: !prev[`${categoryIndex}-${faqIndex}`],
+    }));
+  }
+
+  async function handleSubmitReview() {
+    if (!newReview) {
+      alert('Please provide a review.');
+      return;
+    }
+    try {
+      const { data, error } = await supabase
+        .from('reviews')
+        .insert({
+          workshop_id: id,
+          user_name: name || 'Anonymous',
+          rating: newRating,
+          review: newReview,
+        })
+        .select('id, user_name, rating, review, created_at')
+        .single();
+      if (error) {
+        console.error('Supabase review insert error:', {
+          message: error.message,
+          code: error.code,
+          details: error.details,
+          hint: error.hint,
+        });
+        throw error;
+      }
+      setReviews([data, ...reviews]);
+      setShowForm(false);
+      setNewRating(5);
+      setNewReview('');
+    } catch (error) {
+      console.error('Error submitting review:', { message: error.message, stack: error.stack });
+      alert('Failed to submit review. Please try again.');
+    }
+  }
 };
 
 export default WorkshopDetails;
