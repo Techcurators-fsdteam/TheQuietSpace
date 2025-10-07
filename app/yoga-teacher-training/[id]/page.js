@@ -653,16 +653,6 @@ export default function TrainingProgramDetails() {
                   {includedItems.map((item, index) => (
                     <li key={index} className="flex items-center gap-4 border-b border-gray-200 pb-4">
                       <span className="inline-block w-8 h-8">
-                        <img
-                          src={
-                            index === 0 ? "/ion_bed-outline.png" :
-                            index === 1 ? "/healthicons_hot-meal-outline-24px.png" :
-                            index === 2 ? "/hugeicons_yoga-02.png" :
-                            "/famicons_book-outline.png"
-                          }
-                          alt={`${item} Icon`}
-                          className="w-8 h-8"
-                        />
                       </span>
                       <span className="text-lg text-gray-800">{item}</span>
                     </li>
@@ -677,16 +667,6 @@ export default function TrainingProgramDetails() {
                   {notIncludedItems.map((item, index) => (
                     <li key={index} className="flex items-center gap-4 border-b border-gray-200 pb-4">
                       <span className="inline-block w-8 h-8">
-                        <img
-                          src={
-                            index === 0 ? "/mynaui_aeroplane.png" :
-                            index === 1 ? "/solar_walking-bold.png" :
-                            index === 2 ? "/streamline_travel-places-hot-spring-relax-location-outdoor-recreation-spa.png" :
-                            "/mynaui_shopping-bag.png"
-                          }
-                          alt={`${item} Icon`}
-                          className="w-8 h-8"
-                        />
                       </span>
                       <span className="text-lg text-gray-800">{item}</span>
                     </li>
