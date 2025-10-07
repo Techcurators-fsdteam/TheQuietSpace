@@ -68,9 +68,10 @@ export default function AdminDashboard() {
               <tr>
                 {[
                   'ID', 'Full Name', 'Email', 'Phone', 'Address', 'Emergency Contact Name',
-                  'Emergency Contact Phone', 'Health Conditions', 'Preferred Class Times',
-                  'Payment Consent', 'Membership Plan', 'Payment ID', 'Order ID',
-                  'Payment Status', 'Created At', 'Actions'
+                  'Emergency Contact Phone', 'Emergency Contact Relationship', 'Health Conditions',
+                  'Preferred Class Times', 'Payment Consent', 'Membership Plan', 'Payment ID',
+                  'Order ID', 'Payment Status', 'Created At', 'Date of Birth', 'Gender',
+                  'Start Date', 'Membership Status', 'Terms Consent', 'Newsletter Consent', 'Actions'
                 ].map((header) => (
                   <th key={header} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     {header}
@@ -88,6 +89,7 @@ export default function AdminDashboard() {
                   <td className="px-6 py-4 text-sm text-gray-900">{row.address || 'N/A'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.emergency_contact_name || 'N/A'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.emergency_contact_phone || 'N/A'}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.emergency_contact_relationship || 'N/A'}</td>
                   <td className="px-6 py-4 text-sm text-gray-900">{row.health_conditions || 'N/A'}</td>
                   <td className="px-6 py-4 text-sm text-gray-900">{row.preferred_class_times ? row.preferred_class_times.join(', ') : 'N/A'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.payment_consent ? 'Yes' : 'No'}</td>
@@ -96,6 +98,12 @@ export default function AdminDashboard() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.order_id || 'N/A'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.payment_status}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.created_at}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.date_of_birth || 'N/A'}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.gender || 'N/A'}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.start_date || 'N/A'}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.membership_status}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.terms_consent ? 'Yes' : 'No'}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{row.newsletter_consent ? 'Yes' : 'No'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <button
                       onClick={() => handleDelete(row.id)}
