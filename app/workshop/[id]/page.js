@@ -35,16 +35,40 @@ const WorkshopDetails = () => {
   const [destination, setDestination] = useState('');
   const [numPersons, setNumPersons] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [selectedProgramType, setSelectedProgramType] = useState('workshop');
+  const [wellnessPrograms, setWellnessPrograms] = useState([]);
+  const [loadingPrograms, setLoadingPrograms] = useState(false);
 
   const mainPlaceholder = 'https://via.placeholder.com/800x500?text=Main+Image+Not+Found';
   const teacherPlaceholder = 'https://via.placeholder.com/150x150?text=Teacher+Image+Not+Found';
 
-  const wellnessPrograms = [
-    "Workshop Session",
-    "Yoga Workshop",
-    "Meditation Workshop",
-    "Mindfulness Workshop",
-  ];
+  // Fetch wellness programs based on selected type
+  const fetchWellnessPrograms = async (type) => {
+    setLoadingPrograms(true);
+    try {
+      const response = await fetch(`/api/wellness-programs?type=${type}`);
+      if (response.ok) {
+        const programs = await response.json();
+        setWellnessPrograms(programs);
+      } else {
+        console.error('Failed to fetch wellness programs');
+        // Fallback to default programs
+        setWellnessPrograms(type === 'retreat' ? 
+          ["Yoga Retreat", "Meditation Program", "Detox Program"] :
+          ["Workshop Session", "Yoga Workshop", "Meditation Workshop", "Mindfulness Workshop"]
+        );
+      }
+    } catch (error) {
+      console.error('Error fetching wellness programs:', error);
+      // Fallback to default programs
+      setWellnessPrograms(type === 'retreat' ? 
+        ["Yoga Retreat", "Meditation Program", "Detox Program"] :
+        ["Workshop Session", "Yoga Workshop", "Meditation Workshop", "Mindfulness Workshop"]
+      );
+    } finally {
+      setLoadingPrograms(false);
+    }
+  };
   const accommodationOptions = [
     "In-Person", "Online", "Hybrid"
   ];
@@ -147,6 +171,11 @@ const WorkshopDetails = () => {
       document.body.style.background = '';
     };
   }, [id]);
+
+  // Fetch wellness programs when component mounts
+  useEffect(() => {
+    fetchWellnessPrograms(selectedProgramType);
+  }, [selectedProgramType]);
 
   const openModal = () => {
     setName('');
@@ -935,11 +964,31 @@ const WorkshopDetails = () => {
                 </div>
                 <div className="flex gap-4 mb-4">
                   <label className="flex items-center">
-                    <input type="radio" disabled className="mr-2" />
+                    <input 
+                      type="radio" 
+                      name="programType"
+                      value="retreat"
+                      checked={selectedProgramType === 'retreat'}
+                      onChange={(e) => {
+                        setSelectedProgramType(e.target.value);
+                        setWellnessProgram(''); // Reset selection when type changes
+                      }}
+                      className="mr-2" 
+                    />
                     Retreat
                   </label>
                   <label className="flex items-center">
-                    <input type="radio" checked readOnly className="mr-2" />
+                    <input 
+                      type="radio" 
+                      name="programType"
+                      value="workshop"
+                      checked={selectedProgramType === 'workshop'}
+                      onChange={(e) => {
+                        setSelectedProgramType(e.target.value);
+                        setWellnessProgram(''); // Reset selection when type changes
+                      }}
+                      className="mr-2" 
+                    />
                     Workshop
                   </label>
                 </div>
@@ -950,8 +999,11 @@ const WorkshopDetails = () => {
                       className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none"
                       value={wellnessProgram}
                       onChange={e => setWellnessProgram(e.target.value)}
+                      disabled={loadingPrograms}
                     >
-                      <option value="">Select</option>
+                      <option value="">
+                        {loadingPrograms ? 'Loading programs...' : 'Select'}
+                      </option>
                       {wellnessPrograms.map((prog) => (
                         <option key={prog} value={prog}>{prog}</option>
                       ))}
