@@ -319,3 +319,5 @@ const AboutSections = () => {
 };
 
 export default AboutSections;
+
+//new
