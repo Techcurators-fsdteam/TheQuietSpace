@@ -4,6 +4,68 @@ import React from "react";
 import Image from "next/image"; // Import Next.js Image component
 
 const AboutSections = () => {
+  const PHILOSOPHY_ITEMS = [
+    {
+      title: "Silence as Nourishment",
+      description:
+        "In a world that never stops speaking, we choose silence not as emptiness, but as fullness. Here, silence becomes a teacher, a healer, and a friend.",
+      src: "/1.png",
+      alt: "Silence icon",
+    },
+    {
+      title: "Presence Before Perfection",
+      description:
+        "We honor the beauty of being present over the illusion of being perfect. Every breath, every pause, every moment in this space is complete as it is.",
+      src: "/2.png",
+      alt: "Presence icon",
+    },
+    {
+      title: "Wholeness in Simplicity",
+      description:
+        "We return to what is essential. Through yoga, meditation, and mindful living, we discover that life's quietest moments carry the deepest truths.",
+      src: "/3.png",
+      alt: "Wholeness icon",
+    },
+    {
+      title: "Connection Through Stillness",
+      description:
+        "True connection is born not in noise but in presence. The Quiet Space is where souls meet beyond words where we remember that we already belong.",
+      src: "/4.png",
+      alt: "Connection icon",
+    },
+    {
+      title: "Living with Gentle Power",
+      description:
+        "From the stillness of the quiet, a strength arises soft yet unshakable, tender yet transformative. This is the power we carry back into the world.",
+      src: "/5.png",
+      alt: "Gentle power icon",
+    },
+  ];
+
+  function PhilosophyItem({ item }) {
+    return (
+      <div className="text-center">
+        {/* Icon in a large circle */}
+        <div className="mx-auto w-36 h-36 sm:w-40 sm:h-40 md:w-44 md:h-44 flex items-center justify-center">
+          <Image
+            src={item.src || "/placeholder.svg"}
+            alt={item.alt}
+            width={192}
+            height={192}
+            className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 object-contain"
+          />
+        </div>
+
+        <h3 className="mt-6 text-lg md:text-xl font-semibold text-gray-900">
+          {item.title}
+        </h3>
+        <p className="mt-3 text-sm md:text-base text-gray-600 leading-relaxed">
+          {item.description}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full">
       {/* Hero Section */}
@@ -20,22 +82,20 @@ const AboutSections = () => {
         {/* Centered: The Quiet Space overlay */}
         <div className="absolute inset-0 z-10 mt-30 flex items-center justify-center px-4">
           <div className="max-w-3xl mx-auto text-center">
-            <div className="prose prose-base sm:prose-lg text-white/90 leading-relaxed">
-              <h2 className="text-3xl font-semibold text-white mb-6 sm:mb-8 leading-tight">
-                The Quiet Space
+              <div className="prose prose-base sm:prose-lg text-white/90 leading-relaxed">
+              <h2 className="text-4xl font-semibold text-white mb-6 sm:mb-8 leading-tight">
+                A space where you&#39;re not<br/>
+                just welcome, <span className="italic font-light">you belong.</span>
               </h2>
-              <p className="mb-3 sm:mb-4 text-2xl font-semibold">
-                A space where you’re not just welcome, you belong.
-              </p>
             </div>
           </div>
         </div>
 
         {/* Announcement Strip */}
-        <div className="absolute bottom-0 left-0 right-0 z-20 w-full bg-[#c1a050] py-3 sm:py-4">
+        <div className="absolute bottom-0 left-0 right-0 z-20 w-full bg-[#FAF8F5] py-4 sm:py-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center">
-              <p className="text-white text-lg font-semibold">
+              <p className="text-black text-xl font-light italic">
                 {/* Add your announcement text here */}
                 Come as you are. This is your space.
                 <br />
@@ -55,7 +115,7 @@ const AboutSections = () => {
               {/* Expanded intro moved from image content */}
               <div className="text-gray-700 leading-relaxed space-y-4">
                 <h2 className="text-3xl font-semibold text-black mb-6 sm:mb-8 leading-tight">
-                     Here, you are seen. <br/><span className="italic">Here, you are held.</span>
+                     Here, you are seen. <br/><span className="font-light italic">Here, you are held.</span>
                 </h2>
                 <p>
                   Welcome to The Quiet Space — a place created for your heart,
@@ -67,15 +127,15 @@ const AboutSections = () => {
                   It is more than a retreat or a yoga studio. It is a space
                   where you can return to yourself. A space to breathe deeply,
                   move mindfully, and rest completely. Whether you seek healing,
-                  clarity, or simple stillness, you’ll find it here.
+                  clarity, or simple stillness, you&#39;ll find it here.
                 </p>
 
                 <h3 className="text-base sm:text-lg font-semibold text-gray-900 mt-2">
                   Why Choose The Quiet Space?
                 </h3>
                 <p>
-                  Because in today’s busy world, true peace is rare. Here, you
-                  are reminded that you don’t have to strive or prove. You
+                  Because in today&#39;s busy world, true peace is rare. Here, you
+                  are reminded that you don&#39;t have to strive or prove. You
                   already belong. Transformation begins with stillness, and this
                   place is here to hold you in that journey.
                 </p>
@@ -95,10 +155,10 @@ const AboutSections = () => {
                   <Image
                     src="/Frame 4291.png"
                     alt="Meditation space with mountain view"
-                    width={1200} // Set appropriate width
-                    height={380} // Match the height from lg:h-[380px]
-                    className="w-full h-64 sm:h-80 md:h-96 lg:h-[380px] object-cover"
-                    priority // Optional: for above-the-fold images
+                    width={360} // portrait width (w < h)
+                    height={540} // portrait height
+                    className="w-full h-[360px] sm:h-[420px] md:h-[480px] lg:h-[540px] object-cover"
+                    priority
                   />
                   {/* Overlay for better contrast */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
@@ -112,13 +172,82 @@ const AboutSections = () => {
           </div>
         </div>
       </section>
-
-      {/* Our Guide And Facilitators Section */}
+      
+      {/* Why Choose The Quiet Space Section */}
       <section className="py-12 sm:py-16 md:py-20 lg:py-24 bg-[#FAF8F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Title */}
+          <div className="text-center mb-8 sm:mb-16">
+            <h2 className="text-3xl font-semibold text-gray-900 mb-4">
+              Why Choose the Quiet Space?
+            </h2>
+          </div>
+
+          {/* Features Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 md:gap-10">
+            {[
+              {
+                title: "Expert Guidance",
+                description: "Expert international facilitators with decades of experience in healing and yoga.",
+                icon: "/oriental_13656407 1.svg",
+                alt: "Expert Guidance",
+              },
+              {
+                title: "Personalized Journey",
+                description: "A tailor-made program designed around your individual needs",
+                icon: "/journey_17964827 1.svg",
+                alt: "Personalized Journey",
+              },
+              {
+                title: "Mind-Body Harmony",
+                description: "A unique combination of mindfulness, therapeutic practices, and island healing energy.",
+                icon: "/leaf_4637876 1.svg",
+                alt: "Mind-Body Harmony",
+              },
+              {
+                title: "Intimate Experience",
+                description: "Small-group setting for intimacy, attention, and personal growth.",
+                icon: "/journey_17964827 1-1.svg",
+                alt: "Intimate Experience",
+              },
+            ].map((feature, index) => (
+              <div key={index} className="text-center bg-white rounded-2xl p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow duration-300 grid grid-rows-[auto_auto_1fr] h-full">
+                {/* Icon */}
+                <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-[#FAF8F5] rounded-full flex items-center justify-center">
+                   <Image
+                     src={feature.icon}
+                     alt={feature.alt}
+                     width={32}
+                     height={32}
+                     className={index === 0 ? "w-9 h-9 sm:w-11 sm:h-11 object-contain" : "w-8 h-8 sm:w-10 sm:h-10 object-contain"}
+                   />
+                 </div>
+                 
+                <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 sm:mb-3 min-h-[3rem] sm:min-h-[3.5rem] flex items-center justify-center">
+                  {feature.title}
+                </h3>
+                <p className="text-gray-600 text-sm sm:text-base leading-relaxed flex items-start">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Bottom Text */}
+          <div className="text-center mt-6">
+            <p className="text-lg sm:text-xl text-gray-900 max-w-4xl mx-auto">
+              This isn&#39;t just a retreat—it&#39;s an <span className="font-semibold">awakening of your inner light.</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Our Guide And Facilitators Section */}
+      <section className="py-12 sm:py-16 md:py-20 lg:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Title */}
           <div className="text-center mb-12 sm:mb-16">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-gray-900 mb-4">
+            <h2 className="text-3xl font-semibold text-gray-900 mb-4">
               Our Guide And Facilitators
             </h2>
           </div>
@@ -176,11 +305,11 @@ const AboutSections = () => {
       </section>
 
       {/* Our Values Section */}
-      <section className="py-12 sm:py-16 md:py-20 lg:py-24 bg-white">
+      <section className="py-12 sm:py-16 md:py-20 lg:py-24 bg-[#faf8f5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Title */}
           <div className="text-center mb-12 sm:mb-16">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-gray-900 mb-4">
+            <h2 className="text-3xl font-semibold text-gray-900 mb-4">
               Our Values
             </h2>
           </div>
@@ -219,7 +348,7 @@ const AboutSections = () => {
               {
                 title: "Presence",
                 description:
-                  "Here, you don't need to prove anything. You are invited to simply be. In stillness, the heart speaks louder than the mind.",
+                  "Here, you do not need to prove anything. You are invited to simply be. In stillness, the heart speaks louder than the mind.",
                 src: "/Frame 4320.png", // Use consistent naming
                 alt: "Presence",
               },
@@ -257,75 +386,25 @@ const AboutSections = () => {
       </section>
 
       {/* Our Philosophy Section */}
-      <section className="py-8 bg-white mb-0">
-        <div className="max-w-7xl bg-white mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Title */}
-          <div className="text-center bg-white mb-12 sm:mb-16">
-            <h2 className="text-2xl sm:text-3xl bg-white lg:text-4xl font-semibold text-gray-900 mb-4">
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <header className="text-center mb-12 sm:mb-16">
+            <h2 className="text-3xl font-semibold text-gray-900">
               Our Philosophy
             </h2>
+          </header>
+
+          {/* Row 1: 3 columns */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16">
+            {PHILOSOPHY_ITEMS.slice(0, 3).map((item) => (
+              <PhilosophyItem key={item.title} item={item} />
+            ))}
           </div>
 
-          {/* Philosophy — stacked, icon-left layout (pic-related) */}
-          <div className="space-y-6">
-            {[
-              {
-                title: "Silence as Nourishment",
-                description:
-                  "In a world that never stops speaking, we choose silence not as emptiness, but as fullness. Here, silence becomes a teacher, a healer, and a friend.",
-                src: "/1.png",
-                alt: "Silence icon",
-              },
-              {
-                title: "Presence Before Perfection",
-                description:
-                  "We honor the beauty of being present over the illusion of being perfect. Every breath, every pause, every moment in this space is complete as it is.",
-                src: "/2.png",
-                alt: "Presence icon",
-              },
-              {
-                title: "Wholeness in Simplicity",
-                description:
-                  "We return to what is essential. Through yoga, meditation, and mindful living, we discover that life’s quietest moments carry the deepest truths.",
-                src: "/3.png",
-                alt: "Wholeness icon",
-              },
-              {
-                title: "Connection Through Stillness",
-                description:
-                  "True connection is born not in noise but in presence. The Quiet Space is where souls meet beyond words where we remember that we already belong.",
-                src: "/4.png",
-                alt: "Connection icon",
-              },
-              {
-                title: "Living with Gentle Power",
-                description:
-                  "From the stillness of the quiet, a strength arises soft yet unshakable, tender yet transformative. This is the power we carry back into the world.",
-                src: "/5.png",
-                alt: "Gentle power icon",
-              },
-            ].map((item, idx) => (
-              <div key={idx} className="flex items-start gap-4 sm:gap-6">
-                <div className="flex-shrink-0">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 bg-white flex items-center justify-center">
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      width={192}
-                      height={192}
-                      className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 lg:w-24 lg:h-24 object-contain"
-                    />
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg mt-3 font-semibold text-gray-900">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-sm sm:text-base mt-3 text-gray-600 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
+          {/* Row 2: 2 columns centered */}
+          <div className="mt-16 md:mt-24 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 md:max-w-3xl md:mx-auto">
+            {PHILOSOPHY_ITEMS.slice(3).map((item) => (
+              <PhilosophyItem key={item.title} item={item} />
             ))}
           </div>
         </div>
