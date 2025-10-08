@@ -107,7 +107,7 @@ const AboutSections = () => {
       </section>
 
       {/* About Section */}
-      <section className="py-8 sm:py-12 md:py-16 lg:py-20 bg-white">
+      <section className="py-4 sm:py-6 md:py-8 lg:py-10 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
             {/* Text Content */}
@@ -174,7 +174,7 @@ const AboutSections = () => {
       </section>
       
       {/* Why Choose The Quiet Space Section */}
-      <section className="py-12 sm:py-16 md:py-20 lg:py-24 bg-[#FAF8F5]">
+      <section className="py-6 sm:py-8 md:py-10 lg:py-12 bg-[#FAF8F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Title */}
           <div className="text-center mb-8 sm:mb-16">
@@ -243,7 +243,7 @@ const AboutSections = () => {
       </section>
 
       {/* Our Guide And Facilitators Section */}
-      <section className="py-12 sm:py-16 md:py-20 lg:py-24 bg-white">
+      <section className="py-6 sm:py-8 md:py-10 lg:py-12 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Title */}
           <div className="text-center mb-12 sm:mb-16">
@@ -305,7 +305,7 @@ const AboutSections = () => {
       </section>
 
       {/* Our Values Section */}
-      <section className="py-12 sm:py-16 md:py-20 lg:py-24 bg-[#faf8f5]">
+      <section className="py-6 sm:py-8 md:py-10 lg:py-12 bg-[#faf8f5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Title */}
           <div className="text-center mb-12 sm:mb-16">
@@ -386,9 +386,9 @@ const AboutSections = () => {
       </section>
 
       {/* Our Philosophy Section */}
-      <section className="py-16 bg-white">
+      <section className="py-8 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <header className="text-center mb-12 sm:mb-16">
+          <header className="text-center mb-10 sm:mb-13">
             <h2 className="text-3xl font-semibold text-gray-900">
               Our Philosophy
             </h2>
@@ -402,7 +402,7 @@ const AboutSections = () => {
           </div>
 
           {/* Row 2: 2 columns centered */}
-          <div className="mt-16 md:mt-24 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 md:max-w-3xl md:mx-auto">
+          <div className="mt-12 md:mt-20 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 md:max-w-3xl md:mx-auto">
             {PHILOSOPHY_ITEMS.slice(3).map((item) => (
               <PhilosophyItem key={item.title} item={item} />
             ))}
